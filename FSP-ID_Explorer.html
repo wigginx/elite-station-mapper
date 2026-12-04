@@ -236,7 +236,7 @@ document.head.insertAdjacentHTML('beforeend','<style>aside summary{cursor:pointe
 const ip=document.querySelector('aside>p.m'),hd=document.querySelector('aside details.m'),dlg=document.createElement('dialog');
 dlg.innerHTML='<h2 style=margin-top:0>Help</h2>'+ip.outerHTML+[...hd.querySelectorAll('p')].map(p=>p.outerHTML).join('')+'<button>Close</button>';ip.remove();hd.remove();
 dlg.querySelector('button').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};document.body.append(dlg);
-const hb=document.createElement('button');hb.textContent='Help';hb.onclick=()=>dlg.showModal();document.querySelector('aside h1').after(hb);
+const hb=document.createElement('button');hb.textContent='Help';hb.onclick=()=>{dlg.showModal();dlg.scrollTop=0};document.querySelector('aside h1').after(hb);
 const dc=document.createElement('div');dc.id='dc';$('st').after(dc);['ly','cm','cf','bs','mn','ps'].forEach(i=>dc.append($(i).closest('label')));
 tb.append($('sn').closest('label'));
 const ro=document.createElement('div');ro.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0';$('ms').before(ro);ro.append($('ms'),sv);$('ms').style.flex='1';
