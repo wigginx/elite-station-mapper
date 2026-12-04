@@ -18,7 +18,7 @@ canvas{width:100%;display:block;border:1px solid var(--bd);border-radius:6px;tou
 pre{white-space:pre-wrap;font-size:12px;color:var(--mut);margin:6px 0}
 </style></head><body><div class="w"><aside>
 <h1>FSP ID explorer</h1>
-<p class="m">Load a station dump: EDSM <code>stations.json(.gz)</code> then <code>systemsPopulated.json(.gz)</code> (for coordinates), Spansh <code>galaxy_stations.json.gz</code>, or a CSV with market_id, name, type, allegiance, system_name, x, y, z. Files are read locally; nothing is uploaded.</p>
+<p class="m">Load a station dump: Spansh <code>https://downloads.spansh.co.uk/galaxy_stations.json.gz</code>, or EDSM <code>stations.json(.gz)</code> then <code>systemsPopulated.json(.gz)</code> (for coordinates), or a CSV with market_id, name, type, allegiance, system_name, x, y, z. Files are read locally; nothing is uploaded.</p>
 <label>Keep allegiance containing <input id="la" placeholder="(all)"></label>
 <input type="file" id="fi" multiple accept=".json,.gz,.csv,.ndjson,.jsonl"> <button id="lb">Load selected files</button>
 <label><input type="checkbox" id="sn"> Show stations without a Market ID (grey)</label>
