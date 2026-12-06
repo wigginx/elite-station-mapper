@@ -95,7 +95,7 @@ $('lb').onclick=async()=>{if(!$('fi').files.length){$('ms').textContent='Choose 
  const A=S.concat(NM);scan();bands();chips($('ca'),[...new Set(A.map(s=>s.al))].sort(),on.al);chips($('ct'),[...new Set(A.map(s=>s.ty))].sort(),on.ty);
  $('ms').textContent=`${S.length} stations located (+${NM.length} without a Market ID)`+(pend.length?`; ${pend.length} lack coordinates (also load a systems file that has coords)`:'');update(1)};
 function chips(el,vals,set){el.innerHTML='';set.clear();vals.forEach(v=>{set.add(v);const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=true;i.onchange=()=>{i.checked?set.add(v):set.delete(v);update()};l.append(i,' '+v);el.append(l)})}
-const ST=['#440154','#3b528b','#21908d','#5dc863','#fde725'].map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
+const ST=['#5064e1','#2896c8','#28b996','#87d75a','#f5d028'].map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
 const LUT=m=>Array.from({length:256},(_,i)=>{const t=i/255;if(m==='cyc')return`hsl(${t*360},80%,55%)`;const p=t*4,j=Math.min(3,p|0),f=p-j,a=ST[j],b=ST[j+1];return`rgb(${a.map((v,n)=>v+(b[n]-v)*f|0)})`});
 const pj=s=>{const p=$('pj').value;return p==='xz'?[s.x,s.z]:p==='xy'?[s.x,s.y]:[s.z,s.y]};
 const pv=(s,k)=>k==='x'?s.x:k==='y'?s.y:k==='z'?s.z:k==='r'?Math.hypot(s.x,s.y,s.z):k==='rc'?Math.hypot(s.x-25.2,s.y+20.9,s.z-25900):k==='az'?Math.atan2(s.x,s.z)*180/Math.PI:k.startsWith('m:')?mv(s,k.slice(2)):s.id;
@@ -325,28 +325,28 @@ let NV=[],SEL=null,SX=null,PT=0;const nmk=new Set();
 function addS(r){if(r.id)S.push(r);else{const k=r.sy+'|'+r.nm;if(!nmk.has(k)){nmk.add(k);NM.push(r)}}}
 const mv=(s,k)=>FD[k]==='dt'?dv(s.m[k]):+s.m[k];
 const fv=(k,v)=>!isFinite(v)?'':k.startsWith('m:')&&FD[k.slice(2)]==='dt'?new Date(v).toISOString().slice(0,10):Math.round(v).toLocaleString('en-US');
-function selIdx(){if(!SEL)return[];if(SX&&SX.F===F&&SX.s===SEL)return SX.a;const a=[];for(let i=0;i<F.length;i++)if(F[i].sy===SEL)a.push(i);SX={F,s:SEL,a};return a}
+function selIdx(){if(!SEL)return[];if(SX&&SX.F===F&&SX.s===SEL)return SX.a;const a=[];for(let i=0;i<F.length;i++)if(isSel(F[i]))a.push(i);SX={F,s:SEL,a};return a}
 function ring(x,px,py){for(const[w,c]of[[4,'#fff'],[2,'#e00000']]){x.lineWidth=w*DPR;x.strokeStyle=c;x.beginPath();x.arc(px,py,7*DPR,0,6.2832);x.stroke()}}
-function rings3d(x,c){if(!SEL)return;x.globalAlpha=1;for(const i of selIdx()){const p=c.pr(F[i].x,F[i].y,F[i].z);ring(x,p[0],p[1])}if($('sn').checked)for(const s of NV)if(s.sy===SEL){const p=c.pr(s.x,s.y,s.z);ring(x,p[0],p[1])}}
+function rings3d(x,c){if(!SEL)return;x.globalAlpha=1;for(const i of selIdx()){const p=c.pr(F[i].x,F[i].y,F[i].z);ring(x,p[0],p[1])}if($('sn').checked)for(const s of NV)if(isSel(s)){const p=c.pr(s.x,s.y,s.z);ring(x,p[0],p[1])}}
 function ringPlots(){const a=selIdx();pc.forEach(({c})=>{const x=c.getContext('2d');if(!c._snap||!c.hit)return;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(c._snap,0,0);for(const i of a){const px=c.hit.sx(c.hit.X[i]),py=c.hit.sy(F[i].v);if(isFinite(px)&&isFinite(py))ring(x,px,py)}})}
-function setSel(n){SEL=n;$('sel').textContent=n?`Selected: ${n} (Esc clears)`:'';draw();ringPlots()}
+function setSel(n){SEL=n;$('sel').textContent=n?`Selected: ${n.k?n.nm+' in '+n.sy:n.sy+' (all its stations)'} (Esc clears)`:'';draw();ringPlots()}
 addEventListener('keydown',e=>{if(e.key==='Escape')setSel(null)});
 const desc=s=>`${s.nm} (${s.sy}) · ${s.id?'ID '+String(s.v).padStart(N,'0')+' · market '+s.id:'no Market ID'} · ${s.al}`;
 function balloon(e,L){if(!L.length){bl.style.display='none';return}const m=new Map();L.forEach(s=>{const a=m.get(s.sy)||[];a.push(s);m.set(s.sy,a)});
- const rows=[...m].slice(0,25).map(([n,a])=>`<b data-s=${encodeURIComponent(n).replace(/'/g,'%27')} style='cursor:pointer;text-decoration:underline'>${hx(n)}</b>: `+a.map(s=>`${hx(s.nm)} (${s.id?'ID '+String(s.v).padStart(N,'0'):'no Market ID'})`).join(', ')).join('<br>');
- bl.innerHTML=`${L.length} stations in ${m.size} systems (click a system to select it)<br>${rows}${m.size>25?`<br>…and ${m.size-25} more systems`:''}`;bl.style.display='block';
+ const rows=[...m].slice(0,25).map(([n,a])=>`<b data-s=${encodeURIComponent(n).replace(/'/g,'%27')} style='cursor:pointer;text-decoration:underline'>${hx(n)}</b>: `+a.map(s=>`<i data-k=${encodeURIComponent(skey(s)).replace(/'/g,'%27')} style='cursor:pointer'>${hx(s.nm)}</i> (${s.id?'ID '+String(s.v).padStart(N,'0'):'no Market ID'})`).join(', ')).join('<br>');
+ BL=L;bl.innerHTML=`${L.length} stations in ${m.size} systems (click a system or a station to select it)<br>${rows}${m.size>25?`<br>…and ${m.size-25} more systems`:''}`;bl.style.display='block';
  bl.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-bl.offsetWidth-8))+'px';bl.style.top=Math.max(4,Math.min(e.clientY+12,innerHeight-bl.offsetHeight-8))+'px'}
-bl.onclick=e=>{const t=e.target.closest('b[data-s]');if(t)setSel(decodeURIComponent(t.dataset.s))};
+bl.onclick=e=>{const t=e.target.closest('b[data-s]'),u=e.target.closest('i[data-k]');if(t)setSel({k:null,sy:decodeURIComponent(t.dataset.s),nm:null});else if(u){const s=BL.find(q=>String(skey(q))===decodeURIComponent(u.dataset.k));if(s)setSel(selOf(s))}};
 function pick(e){const r=c3.getBoundingClientRect(),px=(e.clientX-r.left)*DPR,py=(e.clientY-r.top)*DPR,c=cam(),{pr,W,H}=c,b=+$('bs').value||500,ix=Math.floor((px-W/2)/Y.sc/b),iy=Math.floor((H/2-py)/Y.sc/b),pt=$('ly').value==='pt',P=proj(c),h=[];
  const test=(s,u,v)=>{const d=Math.hypot(u-px,v-py);if(pt?d<8*DPR:Math.floor((u-W/2)/Y.sc/b)===ix&&Math.floor((H/2-v)/Y.sc/b)===iy)h.push([d,s])};
  for(let i=0;i<F.length;i++)test(F[i],P.sx[i],P.sy[i]);if($('sn').checked)for(const s of NV){const p=pr(s.x,s.y,s.z);test(s,p[0],p[1])}
- h.sort((a,b)=>a[0]-b[0]);const L=h.map(q=>q[1]);setSel(L.length?L[0].sy:null);balloon(e,L)}
+ h.sort((a,b)=>a[0]-b[0]);const L=h.map(q=>q[1]);setSel(L.length?selOf(L[0]):null);balloon(e,L)}
 function near(c,e,r){const q=c.getBoundingClientRect(),px=(e.clientX-q.left)*DPR,py=(e.clientY-q.top)*DPR,h=c.hit,o=[];if(h)for(let i=0;i<F.length;i++){const d=Math.hypot(h.sx(h.X[i])-px,h.sy(F[i].v)-py);if(d<r*DPR)o.push([d,F[i]])}o.sort((a,b)=>a[0]-b[0]);return o.map(q=>q[1])}
 function tip(e){const r=c3.getBoundingClientRect(),px=(e.clientX-r.left)*DPR,py=(e.clientY-r.top)*DPR,c=cam(),P=proj(c);let best=null,bd=(12*DPR)**2;
  for(let i=0;i<F.length;i++){const dx=P.sx[i]-px,dy=P.sy[i]-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=F[i]}}
  if($('sn').checked)for(const s of NV){const p=c.pr(s.x,s.y,s.z),dx=p[0]-px,dy=p[1]-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=s}}
  const cf=$('cf').value;$('rd').textContent=best?desc(best)+(cf?` · ${cf}=${best.m[cf]}`:'')+` · x=${best.x.toFixed(0)} y=${best.y.toFixed(0)} z=${best.z.toFixed(0)}`:'Drag: rotate · Shift/right-drag: pan · wheel: zoom · click: select · double-click: reset view'}
-pc.forEach(({c})=>{c.onpointermove=e=>{const L=near(c,e,6);if(L.length)$('rd').textContent=desc(L[0])+(L.length>1?` (+${L.length-1} overlapping)`:'')};c.onclick=e=>{const L=near(c,e,8);setSel(L.length?L[0].sy:null);balloon(e,L)}});
+pc.forEach(({c})=>{c.onpointermove=e=>{const L=near(c,e,6);if(L.length)$('rd').textContent=desc(L[0])+(L.length>1?` (+${L.length-1} overlapping)`:'')};c.onclick=e=>{const L=near(c,e,8);setSel(L.length?selOf(L[0]):null);balloon(e,L)}});
 function plotVars(){const ks=Object.keys(FD).filter(k=>FD[k]==='num'||FD[k]==='dt').sort();pc.forEach(({s})=>{const cur=s.value;[...s.options].filter(o=>o.value.startsWith('m:')).forEach(o=>o.remove());ks.forEach(k=>s.add(new Option('ID vs '+k+' (metadata)','m:'+k)));if([...s.options].some(o=>o.value===cur))s.value=cur})}
 function pdata(){const CI=cidx(),mode=/cat|txt/.test(FD[$('cf').value])?'cyc':$('cm').value,z=Math.max(1,+$('ps').value*DPR*2/3);
  pc.forEach(({s:sel,c})=>{const W=c.width,H=c.height,k=sel.value;c._d=null;c.hit=null;if(!F.length||!W||!H)return;
@@ -354,7 +354,7 @@ function pdata(){const CI=cidx(),mode=/cat|txt/.test(FD[$('cf').value])?'cyc':$(
   const p=34*DPR,w=W-p-8*DPR,h=H-26*DPR,sx=a=>p+(a-lo)/(hi-lo||1)*w,sy=a=>6*DPR+h-a/M*h,n=F.length,A=new Float32Array(n),B=new Float32Array(n);
   for(let i=0;i<n;i++){A[i]=sx(X[i]);B[i]=sy(F[i].v)}
   const NB=40,sm=Array(NB).fill(0),cn=Array(NB).fill(0);X.forEach((a,i)=>{if(!isFinite(a))return;const b=Math.min(NB-1,(a-lo)/(hi-lo||1)*NB|0);sm[b]+=F[i].v;cn[b]++});
-  const img=document.createElement('canvas');img.width=W;img.height=H;img.getContext('2d').drawImage(raster(c,A,B,CI.a,z,LUTN(mode),.45),0,0);
+  const img=document.createElement('canvas');img.width=W;img.height=H;img.getContext('2d').drawImage($('pk').value==='one'?raster(c,A,B,new Uint8Array(n),z,[hexRGB(cs('--ac'))],.45):raster(c,A,B,CI.a,z,LUTN(mode),.45),0,0);
   c._d={lo,hi,p,w,h,sx,sy,sm,cn,img,k};c.hit={X,sx,sy}})}
 function pcomp(){pc.forEach(({c})=>{const W=c.width,H=c.height,x=c.getContext('2d'),d=c._d,fg=cs('--fg');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=cs('--cv');x.fillRect(0,0,W,H);if(!d){c._snap=null;return}
   const{lo,hi,p,w,h,sx,sy,sm,cn,img,k}=d,G=+$('gr').value;
@@ -369,6 +369,10 @@ function stats(){if(!F.length){$('st').textContent='';return}const Yv=F.map(s=>s
 function prof(){pdata();pcomp();stats()}
 $('st').insertAdjacentHTML('beforebegin',`<div class=m id=lt>Plot lines: <label title='Orange line: mean FSP ID in each of 40 slices of the horizontal axis.'><input type=checkbox id=lm checked> mean</label> <label title='Dashed line: the mean FSP ID expected if IDs were uniformly random.'><input type=checkbox id=le checked> uniform expectation</label> <label title='Grid lines in the plots (vertical lines use the Grid spacing when the horizontal axis is in light-years).'><input type=checkbox id=lg checked> grid</label> <span id=sel style='margin-left:12px;color:var(--fg)'></span></div>`);
 ['lm','le','lg'].forEach(i=>$(i).onchange=pcomp);$('gr').oninput=()=>{draw();pcomp()};
-dlg.querySelector('button').insertAdjacentHTML('beforebegin','<p class=m><b>Selecting</b>: click a point in any display to select its system; it is ringed in red in every display (Esc or a click on empty space clears it). Systems in the click balloon are clickable too. <b>White squares</b> are stations with no Market ID: they have no FSP ID, so they appear only in the 3D view, where they follow the allegiance, type and metadata filters. <b>Plot lines</b>: the checkboxes under the lower plots toggle the mean line, the uniform-expectation line and the grid. <b>Point size</b> also scales the lower plots, and the lower-plot variable lists include every numeric or date field found in your data (e.g. sys.id64).</p>');
+dlg.querySelector('button').insertAdjacentHTML('beforebegin','<p class=m><b>Selecting</b>: click a point in any display to select that station (identified by its Market ID); it is ringed in red in every display (Esc or a click on empty space clears it). In the click balloon, a station name selects that station and a system name selects all of its stations. <b>White squares</b> are stations with no Market ID: they have no FSP ID, so they appear only in the 3D view, where they follow the allegiance, type and metadata filters. <b>Plot lines</b>: the checkboxes under the lower plots toggle the mean line, the uniform-expectation line and the grid. <b>Point size</b> also scales the lower plots, and the lower-plot variable lists include every numeric or date field found in your data (e.g. sys.id64).</p>');
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+$('lt').insertAdjacentHTML('beforeend',` <label title='Same as 3D view: the lower plots use the same colors as the 3D view (by default the FSP ID itself, which is also the vertical axis, so colors always rise from bottom to top). Single color: one color for every point, so density shows instead.'>Plot color <select id=pk><option value=same>same as 3D view</option><option value=one>single color</option></select></label>`);
+$('pk').onchange=prof;
+let BL=[];const skey=s=>s.id||s.sy+'|'+s.nm,selOf=s=>({k:skey(s),sy:s.sy,nm:s.nm}),isSel=s=>SEL&&(SEL.k?skey(s)===SEL.k:s.sy===SEL.sy);
 rs();draw();prof();
 </script></body></html>
