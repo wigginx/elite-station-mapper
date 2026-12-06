@@ -173,7 +173,7 @@ const pc=['x','y','z'].map(d=>{const w=document.createElement('div'),s=document.
 function chips(el,vals,set){el.innerHTML='';set.clear();const bx=[],bar=document.createElement('div'),mk=(t,v)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{bx.forEach(([i,x])=>{i.checked=v;v?set.add(x):set.delete(x)});update()};return b};bar.append(mk('all',true),' ',mk('none',false));el.append(bar);vals.forEach(v=>{set.add(v);const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=true;i.onchange=()=>{i.checked?set.add(v):set.delete(v);update()};bx.push([i,v]);l.append(i,' '+v);el.append(l)})}
 const Y={a:0,b:-Math.PI/2,sc:1,fs:1,cx:0,cy:0,cz:0};let GI=null;
 function cam(){const W=c3.width,H=c3.height,ca=Math.cos(Y.a),sa=Math.sin(Y.a),cb=Math.cos(Y.b),sb=Math.sin(Y.b);return{W,H,ca,sa,cb,sb,pr:(x,y,z)=>{const X=x-Y.cx,Z=z-Y.cz,x1=X*ca+Z*sa,z1=Z*ca-X*sa,y1=y-Y.cy;return[W/2+x1*Y.sc,H/2-(y1*cb-z1*sb)*Y.sc]}}}
-function fit(){if(!F.length)return;const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const s of F){const p=[s.x,s.y,s.z];for(let i=0;i<3;i++){a[i]=Math.min(a[i],p[i]);b[i]=Math.max(b[i],p[i])}}Y.cx=(a[0]+b[0])/2;Y.cy=(a[1]+b[1])/2;Y.cz=(a[2]+b[2])/2;const dd=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1;Y.fs=Y.sc=Math.min(c3.width,c3.height)/dd*.95;const m=dd/10,e=10**Math.floor(Math.log10(m)),f=m/e;$('gr').value=(f<1.5?1:f<3.5?2:f<7.5?5:10)*e}
+function fit(){if(!F.length)return;const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const s of F){const p=[s.x,s.y,s.z];for(let i=0;i<3;i++){a[i]=Math.min(a[i],p[i]);b[i]=Math.max(b[i],p[i])}}Y.cx=(a[0]+b[0])/2;Y.cy=(a[1]+b[1])/2;Y.cz=(a[2]+b[2])/2;const dd=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1;Y.fs=Y.sc=Math.min(c3.width,c3.height)/dd*.95;const m=dd/10,e=10**Math.floor(Math.log10(m)),f=m/e;$('gr').value=(f<1.5?1:f<3.5?2:f<7.5?5:10)*e;Y.g=[Y.cx,Y.cy,Y.cz]}
 function cfn(){const k=$('cf').value,t=FD[k];
  if(!k){let lo=1e18,hi=-1e18;for(const s of F){lo=Math.min(lo,s.v);hi=Math.max(hi,s.v)}const f=s=>Math.round((s.v-lo)/(hi-lo||1)*255);f.lab=[String(lo),String(hi)];return f}
  const vv=s=>t==='dt'?dv(s.m[k]):t==='num'?+s.m[k]:String(s.m[k]);
@@ -317,7 +317,7 @@ function bands(){const el=$('bd');el.length=1;if(!S.length)return;
  [...dlg.querySelectorAll('li')].find(x=>x.textContent.startsWith('Market ID band')).innerHTML='<b>Market ID band</b>: shortcuts that fill the Market ID range with a round-numbered block (e.g. 128,000,000–128,999,999) that contains stations; the station count is in brackets and every occupied block is listed. <b>Band size</b> sets the block size; blank picks the smallest round size (1, 2 or 5 × a power of ten) giving at most 40 bands.'}
 function grid(x,c){const G=+$('gr').value;if(!(G>0)||G*Y.sc<6)return;const{W,H,ca,sa,cb,sb,pr}=c,d=[Math.abs(sa*cb),Math.abs(sb),Math.abs(ca*cb)],R=Math.hypot(W,H)/2/Y.sc*1.2,C=[Y.cx,Y.cy,Y.cz];
  x.lineWidth=1;x.strokeStyle=cs('--mut');
- [[0,[1,2]],[1,[0,2]],[2,[0,1]]].forEach(([n,[p,q]])=>{const al=.4*d[n];if(al<.03)return;const pt=(a,b)=>{const v=[0,0,0];v[n]=C[n];v[p]=a;v[q]=b;return pr(v[0],v[1],v[2])};x.globalAlpha=al;x.beginPath();
+ [[0,[1,2]],[1,[0,2]],[2,[0,1]]].forEach(([n,[p,q]])=>{const al=.4*d[n];if(al<.03)return;const pt=(a,b)=>{const v=[0,0,0];v[n]=(Y.g||C)[n];v[p]=a;v[q]=b;return pr(v[0],v[1],v[2])};x.globalAlpha=al;x.beginPath();
   for(let i=Math.floor((C[p]-R)/G);i<=Math.ceil((C[p]+R)/G);i++){const a=pt(i*G,C[q]-R),b=pt(i*G,C[q]+R);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}
   for(let i=Math.floor((C[q]-R)/G);i<=Math.ceil((C[q]+R)/G);i++){const a=pt(C[p]-R,i*G),b=pt(C[p]+R,i*G);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke()});
  x.globalAlpha=1;x.fillStyle=cs('--mut');x.fillText(`grid ${G} ly`,12*DPR,18*DPR)}
@@ -374,5 +374,9 @@ const hexRGB=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 $('lt').insertAdjacentHTML('beforeend',` <label title='Same as 3D view: the lower plots use the same colors as the 3D view (by default the FSP ID itself, which is also the vertical axis, so colors always rise from bottom to top). Single color: one color for every point, so density shows instead.'>Plot color <select id=pk><option value=same>same as 3D view</option><option value=one>single color</option></select></label>`);
 $('pk').onchange=prof;
 let BL=[];const skey=s=>s.id||s.sy+'|'+s.nm,selOf=s=>({k:skey(s),sy:s.sy,nm:s.nm}),isSel=s=>SEL&&(SEL.k?skey(s)===SEL.k:s.sy===SEL.sy);
+function anchor(){const c=cam(),P=proj(c),{W,H,ca,sa,cb,sb}=c;let s=0,n=0;for(let i=0;i<F.length;i++){const u=P.sx[i],v=P.sy[i];if(u<0||u>W||v<0||v>H)continue;s+=(P.y[i]-Y.cy)*sb+((P.z[i]-Y.cz)*ca-(P.x[i]-Y.cx)*sa)*cb;n++}
+ if(!n)return;const d=s/n;Y.cx+=-sa*cb*d;Y.cy+=sb*d;Y.cz+=ca*cb*d}
+c3.onpointerdown=e=>{const pan=e.shiftKey||e.button>0;if(!pan)anchor();dr=[e.clientX,e.clientY,pan,e.clientX,e.clientY];c3.setPointerCapture(e.pointerId);c3.style.cursor='grabbing'};
+tb.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{anchor();[Y.a,Y.b]=b.dataset.v.split(',').map(Number);draw()});
 rs();draw();prof();
 </script></body></html>
