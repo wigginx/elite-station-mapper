@@ -55,18 +55,18 @@ const cs=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(
 function flat(o,p=''){const r={};for(const k in o){const v=o[k];if(v==null||/^(coords|stations|factions|bodies|commodities|outfitting|ships)$/.test(k))continue;if(Array.isArray(v)){if(v.length<30&&v.every(x=>typeof x==='string'))r[p+k]=v.join('; ')}else if(typeof v==='object'){for(const j in v){const w=v[j];if(w!=null&&typeof w!=='object')r[p+k+'.'+j]=w}}else r[p+k]=v}return r}
 const cls=n=>/sector/i.test(n)||/\b[A-Z]{1,2}-[A-Z] [a-z]\d/.test(n)?'procedural':/^(HIP|HD|HR|GJ|LFT|LTT|LHS|Wolf|Ross|BD|CD|CPD|LP|LPM|2MASS|TYC|NLTT|Gliese|\d)/i.test(n)?'catalog':'named';
 function stn(s,c,sn,key,sm){
- const mk=g(s,...MK),id=Number(mk!=null?mk:MK.some(k=>k in s)?0:s.id)||0;if(id&&seen.has(id))return;
+ const mk=g(s,...MK),id=Number(mk!=null?mk:MK.some(k=>k in s)?0:s.id)||0;
  const al=String(g(s,'allegiance')||'None'),ty=String(g(s,'type')||'?');
  if((LA&&!al.toLowerCase().includes(LA))||/carrier/i.test(ty))return;
  c=c||s.coords||(s.system_x!=null?{x:s.system_x,y:s.system_y,z:s.system_z}:(g(s,'x')!=null?s:null));
  const sy=sn||g(s,...SN)||'?',r={id,al,ty,nm:s.name||s.stationName||'?',sy,m:{...flat(s),...sm,sys_name_class:cls(String(sy)),...(id?{market_id:id}:{})}};seen.add(id);
- if(c){r.x=+c.x;r.y=+c.y;r.z=+c.z;addS(r)}
- else{r.k=[String(key||g(s,'systemId64','system_id64')),String(sy).toLowerCase()];pend.push(r);need.add(r.k[0]);need.add(r.k[1])}
+ if(c){r.x=+c.x;r.y=+c.y;r.z=+c.z;if(!dedupe(r))addS(r)}
+ else{if(dedupe(r))return;r.k=[String(key||g(s,'systemId64','system_id64')),String(sy).toLowerCase()];pend.push(r);need.add(r.k[0]);need.add(r.k[1])}
 }
 function ing(o){
- if(o.m&&o.al&&o.x!=null){if(o.id&&o.m.market_id==null)o.m.market_id=o.id;if(!o.id)addS(o);else if(!seen.has(o.id)){seen.add(o.id);S.push(o)}return}
+ if(o.m&&o.al&&o.x!=null){if(o.id&&o.m.market_id==null)o.m.market_id=o.id;if(!dedupe(o))addS(o);return}
  const c=o.coords,key=g(o,'id64','systemId64','system_id64'),nm=o.name;
- if(c&&nm){const a=String(key),b=String(nm).toLowerCase();if(need.has(a)||need.has(b)){const cc={x:c.x,y:c.y,z:c.z,_m:flat(o,'sys.')};sys.set(a,cc);sys.set(b,cc)}}
+ if(c&&nm){const a=String(key),b=String(nm).toLowerCase();const L=bySys.get(b);if(L){const m2=flat(o,'sys.');for(const r of L){for(const q in m2)if(!(q in r.m))r.m[q]=m2[q];if(r.x==null){r.x=+c.x;r.y=+c.y;r.z=+c.z}}}if(need.has(a)||need.has(b)){const cc={x:c.x,y:c.y,z:c.z,_m:flat(o,'sys.')};sys.set(a,cc);sys.set(b,cc)}}
  if(Array.isArray(o.stations)){const sm=flat(o,'sys.');sm['sys.n_stations']=o.stations.length;o.stations.forEach(s=>stn(s,c,nm,key,sm))}
  else if(g(o,...MK)!=null||(typeof o.type==='string'&&g(o,...SN)))stn(o,null,null,null);
 }
@@ -91,9 +91,9 @@ async function load(f){
 }
 $('lb').onclick=async()=>{if(!$('fi').files.length){$('ms').textContent='Choose one or more files first, then click Load.';return}
  LA=$('la').value.trim().toLowerCase();
- for(const f of $('fi').files){try{await load(f)}catch(err){$('ms').textContent='Error: '+err.message;return}resolve()}
+ for(const f of $('fi').files){SRC=f.name;try{await load(f)}catch(err){$('ms').textContent='Error: '+err.message;return}resolve()}
  const A=S.concat(NM);scan();defCf();bands();chips($('ca'),[...new Set(A.map(s=>s.al))].sort(),on.al);chips($('ct'),[...new Set(A.map(s=>s.ty))].sort(),on.ty);
- $('ms').textContent=`${S.length} stations located (+${NM.length} without a Market ID)`+(pend.length?`; ${pend.length} lack coordinates (also load a systems file that has coords)`:'');update(1)};
+ $('ms').textContent=`${S.length} stations located (+${NM.length} without a Market ID)${dupNote()}`+(pend.length?`; ${pend.length} lack coordinates (also load a systems file that has coords)`:'');update(1)};
 function chips(el,vals,set){el.innerHTML='';set.clear();vals.forEach(v=>{set.add(v);const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=true;i.onchange=()=>{i.checked?set.add(v):set.delete(v);update()};l.append(i,' '+v);el.append(l)})}
 const ST=['#5064e1','#2896c8','#28b996','#87d75a','#f5d028'].map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
 const LUT=m=>Array.from({length:256},(_,i)=>{const t=i/255;if(m==='cyc')return`hsl(${t*360},80%,55%)`;const p=t*4,j=Math.min(3,p|0),f=p-j,a=ST[j],b=ST[j+1];return`rgb(${a.map((v,n)=>v+(b[n]-v)*f|0)})`});
@@ -443,5 +443,18 @@ $('gz').onclick=()=>{GC=false;try{localStorage.removeItem('fspGrad')}catch(e){}g
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!GC){gdef();draw();prof()}});
 [...dlg.querySelectorAll('li')].find(x=>x.textContent.startsWith('Each plot has')).innerHTML='Each plot has an <b>x</b> and a <b>y</b> variable chosen from the same list: position (X, Y, Z), distances from Sol or Sgr A*, azimuth, Market ID, FSP ID, and any numeric or date metadata field. <b>All plots y</b> sets the y variable of all three at once.';
 dlg.querySelector('button').insertAdjacentHTML('beforebegin','<p class=m><b>Gradient</b> (under the lower plots): three swatches set the low, middle and high colors of the Gradient mode through your system color picker; Reset restores a color-blind-friendly blue-to-yellow default that has no near-black end and adapts to the light or dark theme. Your colors are remembered where the browser allows it.</p>');
+const bySys=new Map();
+const byId=new Map(),byName=new Map(),DUP={id:0,name:0,up:0,conf:0};let SRC='';
+const nk=r=>(r.sy+'|'+r.nm).toLowerCase();
+function dedupe(r){r.m=r.m||{};if(!r.m.source)r.m.source=SRC;const n=nk(r);let e=r.id?byId.get(r.id):null,how='id';
+ if(!e){const q=byName.get(n);if(q&&(!q.id||!r.id)){e=q;how='name';if(r.id&&!q.id){const i=NM.indexOf(q);if(i>=0){NM.splice(i,1);S.push(q)}q.id=r.id;q.m.market_id=r.id;byId.set(r.id,q);DUP.up++}}}
+ if(!e){if(r.id)byId.set(r.id,r);if(!byName.has(n))byName.set(n,r);const sk=String(r.sy).toLowerCase();if(!bySys.has(sk))bySys.set(sk,[]);bySys.get(sk).push(r);return false}
+ DUP[how]++;for(const k in r.m)if(!(k in e.m))e.m[k]=r.m[k];
+ if(r.m.source&&!String(e.m.source).includes(r.m.source))e.m.source+=' + '+r.m.source;
+ if(r.al!==e.al&&!e.m.alt_allegiance){e.m.alt_allegiance=r.al;DUP.conf++}if(r.ty!==e.ty&&!e.m.alt_type){e.m.alt_type=r.ty;DUP.conf++}
+ if(e.x==null&&r.x!=null){e.x=r.x;e.y=r.y;e.z=r.z}return true}
+function resolve(){const k=[];for(const r of pend){const c=sys.get(r.k[0])||sys.get(r.k[1]);if(r.x!=null){if(c)for(const q in c._m)if(!(q in r.m))r.m[q]=c._m[q];addS(r);continue}if(c){r.x=+c.x;r.y=+c.y;r.z=+c.z;for(const q in c._m)if(!(q in r.m))r.m[q]=c._m[q];addS(r)}else k.push(r)}pend.length=0;for(const r of k)pend.push(r)}
+const dupNote=()=>{const t=DUP.id+DUP.name;return t?` · ${t} duplicates merged (${DUP.id} by Market ID, ${DUP.name} by system and name${DUP.up?`, ${DUP.up} gained a Market ID`:''}${DUP.conf?`; ${DUP.conf} allegiance/type disagreements kept in alt_* fields`:''})`:''};
+dlg.querySelector('ul').insertAdjacentHTML('beforeend','<li><b>Loading more than one source</b> (e.g. Spansh and EDSM, in any order): stations are merged, not overwritten. They match by Market ID; a station without one matches another by system and station name, and gains the Market ID if the other source has it. The file loaded first supplies the name, allegiance, type and position; the other adds every field the first lacks, and an allegiance or type disagreement is kept in alt_allegiance / alt_type. The <b>source</b> field records where each station came from, so you can filter on it to see stations only one source has. The status line reports how many duplicates were merged. Caveats: the two sources name their fields differently, so a filter or color on a field leaves out stations that lack it; the dumps may be from different dates; and EDSM stations.json still needs systemsPopulated.json (or another record with coordinates) for positions.</li>');
 rs();draw();prof();
 </script></body></html>
