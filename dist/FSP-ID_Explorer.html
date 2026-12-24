@@ -1,0 +1,1343 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>FSP ID Explorer</title>
+<style>
+:root{--bg:#fff;--fg:#1c1e24;--mut:#6a6f7b;--bd:#d5d8df;--cv:#f3f4f7;--ac:#3b5bdb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161b;--fg:#e6e8ee;--mut:#9aa0ad;--bd:#2d3139;--cv:#0b0d11;--ac:#7c9cff}}
+:root[data-theme="dark"]{--bg:#14161b;--fg:#e6e8ee;--mut:#9aa0ad;--bd:#2d3139;--cv:#0b0d11;--ac:#7c9cff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif}
+.w{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;padding:12px}
+@media(max-width:820px){.w{grid-template-columns:1fr}}
+h1{font-size:17px;margin:0 0 4px}.m{color:var(--mut);font-size:12px;margin:4px 0}
+aside label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:5px 0}
+aside input,aside select{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:3px 5px;max-width:150px;font:inherit}
+aside input[type=number]{width:70px}aside input[type=checkbox]{width:auto}aside input[type=file]{max-width:100%;width:100%}
+.ch{max-height:110px;overflow:auto;border:1px solid var(--bd);border-radius:5px;padding:2px 6px;font-size:12px}.ch label{justify-content:flex-start;margin:1px 0}
+button{background:var(--ac);color:var(--bg);border:0;border-radius:5px;padding:5px 10px;font:inherit;cursor:pointer}
+.dt{display:inline-block;width:4ch;text-align:left}
+canvas{width:100%;display:block;border:1px solid var(--bd);border-radius:6px;touch-action:none}
+#mp{height:560px;cursor:grab}#pf{height:260px;margin-top:8px}
+pre{white-space:pre-wrap;font-size:12px;color:var(--mut);margin:6px 0}
+#g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}@media(max-width:820px){#g3{grid-template-columns:1fr}}#g3 canvas{height:230px}#c3{height:500px;cursor:grab}.ch button{padding:0 6px;font-size:11px}#tb button{margin-right:4px}#tb label{margin-right:8px}#g3 select{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:5px;max-width:100%}
+aside summary{cursor:pointer;margin:6px 0;font-weight:600}#mm,#mr{width:52px!important}#dc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 16px;margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)}#dc label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:3px 0}#dc select,#dc input{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:3px 5px;max-width:150px;font:inherit}#dc input[type=number]{width:70px}#c3{height:min(64vh,680px)}dialog{max-width:560px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px}dialog::backdrop{background:rgba(0,0,0,.45)}
+@media(min-width:821px){html,body{height:100%;overflow:hidden}.w{height:100vh;height:100dvh;box-sizing:border-box;grid-template-columns:320px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}aside{overflow:auto;min-height:0}main{display:flex;flex-direction:column;min-height:0;min-width:0}#c3{flex:1 1 0;height:0;min-height:140px}#g3{flex:0 0 clamp(120px,26vh,260px);grid-template-rows:minmax(0,1fr)}#g3>div{display:flex;flex-direction:column;min-height:0}#g3 canvas{flex:1 1 0;height:0;min-height:0}pre{flex:none;margin:4px 0}}#fr{display:flex;gap:6px;align-items:center}#fr input[type=file]{width:auto!important;flex:1;min-width:0}.fn{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm{display:inline-block;min-width:6ch;text-align:right;font-variant-numeric:tabular-nums}.ln{display:block;white-space:nowrap}
+#dc{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;overflow:hidden}#dc label{white-space:nowrap;margin:0;gap:4px;justify-content:flex-start;font-size:13px}#dc select{max-width:100px;min-width:0}#dc input[type=number]{width:56px}
+dialog{max-height:82vh;overflow:auto}dialog li{margin:3px 0;font-size:13px}
+#sd{margin-top:8px;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:12px}#sh{display:flex;justify-content:space-between;align-items:center}#sdb{max-height:42vh;overflow:auto;margin-top:4px}#sd table{border-collapse:collapse;width:100%}#sd td{padding:1px 4px;vertical-align:top;border-top:1px solid var(--bd);word-break:break-all}#sd td:first-child{color:var(--mut);white-space:nowrap;word-break:normal}#sd summary{cursor:pointer;margin:3px 0}#sd details details{margin-left:8px}#sd i{cursor:pointer;text-decoration:underline;font-style:normal}#sd textarea{width:100%;font:11px monospace}
+.ar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:3px 0}#an select{max-width:100px}#an input[type=number]{width:64px}#ad{max-width:94vw;max-height:88vh;overflow:auto}#ad table{border-collapse:collapse;font-size:11px}#ad td,#ad th{padding:2px 4px;border:1px solid var(--bd);text-align:right}#ad [data-b],#ad [data-r]{cursor:pointer}
+#pq input[type=number]{width:74px}#pq select{max-width:130px}#pq input,#pq select{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:5px}
+
+/* page structure that used to be built by script */
+#brand{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+#brand h1{margin:0}
+#ro{display:flex;gap:8px;align-items:center;margin:4px 0}
+#ro #ms{flex:1}
+#vw{position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:140px}
+#cp{position:absolute;inset:0;width:100%;height:100%;display:none}
+.prow{display:flex;gap:4px;min-width:0}
+.prow select{flex:1;min-width:0}
+#bl{position:fixed;z-index:9;max-width:360px;max-height:50vh;overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none}
+#bg{width:120px}
+</style></head><body><div class="w">
+<aside>
+<div id="brand">
+<h1>FSP ID explorer</h1><button id="hb">Help</button></div>
+<label title="Optional load-time filter, mainly to save memory: only stations whose allegiance contains this text (case-insensitive) are kept. Blank keeps everything, which uses far more memory on big dumps. Try: federation, empire, alliance or independent.">Keep allegiance containing <input id="la" placeholder="(all)" title="Optional load-time filter, mainly to save memory: only stations whose allegiance contains this text (case-insensitive) are kept. Blank keeps everything, which uses far more memory on big dumps. Try: federation, empire, alliance or independent."></label>
+<div id="fr"><input type="file" id="fi" multiple="" accept=".json,.gz,.csv,.ndjson,.jsonl" title="Load EDSM/Spansh dumps, a CSV, or a dataset saved from this tool (.json). Several files can be chosen at once."><button id="lb" title="Parse the selected files. Large dumps can take minutes.">Load</button></div> 
+<div id="ro">
+<div id="ms" class="m">No data loaded.</div><button style="display: none;" title="What was merged, and what was kept separate, when sources overlapped" id="mlb">Merge details</button><button title="Save the loaded stations so you can reload them without re-parsing the big dumps." id="sv">Save dataset</button><select id="svf" title="Compressed (.zip) is much smaller than plain JSON. Either loads back with the file picker."><option value="z">compressed</option><option value="plain">plain JSON</option></select></div>
+<hr style="border:0;border-top:1px solid var(--bd)">
+<label title="How many trailing digits (N) of the Market ID form the FSP ID: FSP ID = Market ID mod 10^N, i.e. the last N digits.">FSP Digits <input type="number" id="dg" value="4" min="1" max="7" title="How many trailing digits (N) of the Market ID form the FSP ID: FSP ID = Market ID mod 10^N, i.e. the last N digits."></label>
+<label title="…up to this value.">FSP ID range <span><input type="number" id="lo" placeholder="min" title="Keep only IDs from this value…"> <input type="number" id="hi" placeholder="max" title="…up to this value."></span></label>
+<label title="Round-numbered blocks of Market IDs that contain stations (station count in brackets); every occupied block is listed. Choosing one fills the Market ID range below.">Market ID band <select id="bd" title="Round-numbered blocks of Market IDs that contain stations (station count in brackets); every occupied block is listed. Choosing one fills the Market ID range below."><option value="">all</option></select></label><label title="Block size for the Market ID bands. Blank = automatic: the smallest round size (1, 2 or 5 × a power of ten) that gives at most 40 occupied bands. Try 1000000 or 500000 for finer bands.">Band size <input id="bg" type="number" min="1" placeholder="auto" title="Block size for the Market ID bands. Blank = automatic: the smallest round size (1, 2 or 5 × a power of ten) that gives at most 40 occupied bands. Try 1000000 or 500000 for finer bands."></label>
+<label title="Raw Market ID upper bound.">Market ID range <span><input type="number" id="ml" placeholder="min" title="Raw Market ID lower bound."> <input type="number" id="mh" placeholder="max" title="Raw Market ID upper bound."></span></label>
+<label title="The remainder r in: FSP ID mod m = r. Must be smaller than m.">FSP ID remainder <span><input type="number" id="mm" placeholder="m" min="0" title="Keeps stations whose FSP ID leaves remainder r when divided by m, i.e. FSP ID mod m = r. Examples: m=2, r=1 keeps odd IDs; m=10, r=7 keeps IDs ending in 7. m = 0 turns the filter off."> <input type="number" id="mr" placeholder="r" min="0" title="The remainder r in: FSP ID mod m = r. Must be smaller than m."></span></label>
+<details><summary>Allegiance</summary>
+<div class="ch" id="ca" title="Allegiances to include."></div></details>
+<details><summary>Station type</summary>
+<div class="ch" id="ct" title="Station types to include."></div></details>
+<div class="m">Metadata filters (any field in the dump)</div><select id="ff" title="Add a filter on any metadata field found in the data."><option value="">add filter…</option></select>
+<div id="fl"></div>
+<details id="an"><summary>Analysis tools</summary>
+<div class="m">Derived field: A, operation, B</div>
+<div class="ar"><select id="da"></select><select id="dop"><option value="÷">÷</option><option value="×">×</option><option value="+">+</option><option value="−">−</option><option value="mod">mod</option><option value="atan2°">atan2°</option><option value="hypot">hypot</option><option value="AND">AND</option><option value="XOR">XOR</option><option value="&gt;&gt;">&gt;&gt;</option></select><select id="db"></select><input id="dn" type="number" placeholder="number"><button id="dadd">Add field</button></div>
+<div class="m">Market ID bit field</div>
+<div class="ar">from bit <input id="blo" type="number" value="0" min="0" max="31"> width <input id="bw" type="number" value="8" min="1" max="32"><button id="badd">Add and color</button></div><label title="Filter on Market ID bits. Write 0, 1 or x (any); the rightmost character is bit 0. Example: 0000xxxx keeps IDs whose bits 4 to 7 are zero. Empty removes the filter.">Bit pattern <input id="bp" placeholder="e.g. 1x000000"></label>
+<div class="ar"><button id="bmap" title="Which Market ID bits are biased, or correlate with position">Bit map</button><button id="btab" title="Spatial extent of each Market ID block (uses Band size)">Block table</button><button id="psb" title="Search automatically for relationships between Market ID properties and position, sector, system address and other numeric fields">Pattern scan…</button></div><label><input type="checkbox" id="sg"> Sector boundaries (1280 ly)</label>
+<div class="m">Extra field aliases (name = other name, one per line)</div><textarea id="alx" rows="2" style="width:100%"></textarea><button id="ala">Apply aliases</button></details>
+<hr style="border:0;border-top:1px solid var(--bd)">
+<button id="rv" title="Re-centre and re-fit the 3D view.">Reset view</button>
+<div id="sd">
+<div id="sh"><b>Selection details</b><button id="sc" title="Copy the selected station(s), with all metadata, as JSON">Copy JSON</button></div>
+<div id="sdb"><span class="m">Nothing selected. Click a point in any display and its full metadata appears here.</span></div></div>
+</aside>
+<main>
+<div id="tb" class="m"><button title="Angle and radius about a centre you choose" id="pbt">Polar view</button>View: <button data-v="0,-1.5708" title="Look down the Y axis: X horizontal, Z (toward the core) up">Top X–Z</button><button data-v="0,0" title="Side view: X horizontal, Y up">Side X–Y</button><button data-v="1.5708,0" title="Side view: Z horizontal, Y up">Side Z–Y</button><button id="fb" title="Re-centre and re-fit, keeping the current angle">Fit</button><button id="shb" title="Get a code or link for the current view, or apply one you received">Share view</button> <label title="Load a top-down galaxy map image of your own; it is drawn on the Y = 0 plane behind the points.">Galaxy image <input id="gi" type="file" accept="image/*"></label><label title="The x0,x1,z0,z1 range in light-years that the image covers (top edge = z1). Defaults are a guess; adjust to match your image.">extents x0,x1,z0,z1 <input id="ge" value="-45000,45000,-19100,70900" size="24"></label><label><input id="gs" type="checkbox" checked=""> show</label><label title="Draw stations that have no Market ID (so no FSP ID) as grey dots in the 3D view, to see what is missing."><input type="checkbox" id="sn" checked="" title="Draw stations that have no Market ID (so no FSP ID) as grey dots in the 3D view, to see what is missing."> Show stations without a Market ID (white squares)</label></div>
+<div id="pq" class="m" style="display:none">Centre <select id="pc0"><option value="sol">Sol</option><option value="sga">Sgr A*</option><option value="view">3D view centre</option><option value="sel">Selected station</option><option value="c">Custom</option></select> x <input id="pcx" type="number" value="0"> y <input id="pcy" type="number" value="0"> z <input id="pcz" type="number" value="0"> Plane <select id="pp"><option value="xz">X–Z</option><option value="xy">X–Y</option><option value="zy">Z–Y</option></select> Angle <select id="pa"></select> Radius <select id="pr"></select> <label><input type="checkbox" id="pm" checked=""> mean curve</label> <button id="pst" title="Store radius and bearing about this centre as fields d.polar_r and d.polar_angle, for plots, filters and Color by">Save as fields</button></div>
+<div id="vw">
+<canvas id="c3" width="0" height="0"></canvas>
+<canvas id="cp"></canvas></div>
+<div id="rd" class="m">Drag: rotate · Shift/right-drag: pan · wheel: zoom · double-click: reset view</div>
+<div id="g3">
+<div>
+<div class="prow" id="prow0"><span class="m">x</span><select title="Variable on this plot’s horizontal axis." id="px0"><option value="x">X</option><option value="y">Y</option><option value="z">Z (coreward)</option><option value="r">distance from Sol</option><option value="rc">distance from Sgr A*</option><option value="az">azimuth about Sol (0° = coreward)</option><option value="mk">Market ID</option><option value="fsp">FSP ID</option></select><span class="m">y</span><select title="Variable on this plot’s vertical axis. Any variable in the list can go on either axis." id="py0"><option value="x">X</option><option value="y">Y</option><option value="z">Z (coreward)</option><option value="r">distance from Sol</option><option value="rc">distance from Sgr A*</option><option value="az">azimuth about Sol (0° = coreward)</option><option value="mk" selected="">Market ID</option><option value="fsp">FSP ID</option></select></div>
+<canvas width="0" height="0" id="pcv0"></canvas></div>
+<div>
+<div class="prow" id="prow1"><span class="m">x</span><select title="Variable on this plot’s horizontal axis." id="px1"><option value="x">X</option><option value="y" selected="">Y</option><option value="z">Z (coreward)</option><option value="r">distance from Sol</option><option value="rc">distance from Sgr A*</option><option value="az">azimuth about Sol (0° = coreward)</option><option value="mk">Market ID</option><option value="fsp">FSP ID</option></select><span class="m">y</span><select title="Variable on this plot’s vertical axis. Any variable in the list can go on either axis." id="py1"><option value="x">X</option><option value="y">Y</option><option value="z">Z (coreward)</option><option value="r">distance from Sol</option><option value="rc">distance from Sgr A*</option><option value="az">azimuth about Sol (0° = coreward)</option><option value="mk" selected="">Market ID</option><option value="fsp">FSP ID</option></select></div>
+<canvas width="0" height="0" id="pcv1"></canvas></div>
+<div>
+<div class="prow" id="prow2"><span class="m">x</span><select title="Variable on this plot’s horizontal axis." id="px2"><option value="x">X</option><option value="y">Y</option><option value="z" selected="">Z (coreward)</option><option value="r">distance from Sol</option><option value="rc">distance from Sgr A*</option><option value="az">azimuth about Sol (0° = coreward)</option><option value="mk">Market ID</option><option value="fsp">FSP ID</option></select><span class="m">y</span><select title="Variable on this plot’s vertical axis. Any variable in the list can go on either axis." id="py2"><option value="x">X</option><option value="y">Y</option><option value="z">Z (coreward)</option><option value="r">distance from Sol</option><option value="rc">distance from Sgr A*</option><option value="az">azimuth about Sol (0° = coreward)</option><option value="mk" selected="">Market ID</option><option value="fsp">FSP ID</option></select></div>
+<canvas width="0" height="0" id="pcv2"></canvas></div></div>
+<div class="m" id="lt"><label title="Set the vertical-axis ID of all three lower plots at once (Market ID or FSP ID). Each plot also has its own y selector, so you can mix them, e.g. FSP ID vs Market ID next to Market ID vs X.">All plots y: <select id="yk"><option value="x">X</option><option value="y">Y</option><option value="z">Z (coreward)</option><option value="r">distance from Sol</option><option value="rc">distance from Sgr A*</option><option value="az">azimuth about Sol (0° = coreward)</option><option value="mk" selected="">Market ID</option><option value="fsp">FSP ID</option></select></label> &nbsp; Plot lines: <label title="Orange line: mean FSP ID in each of 40 slices of the horizontal axis."><input type="checkbox" id="lm" checked=""> mean</label> <label title="Dashed line: the mean FSP ID expected if IDs were uniformly random."><input type="checkbox" id="le" checked=""> uniform expectation</label> <label title="Grid lines in the plots (vertical lines use the Grid spacing when the horizontal axis is in light-years)."><input type="checkbox" id="lg" checked=""> grid</label> <span id="sel" style="margin-left:12px;color:var(--fg)"></span> <label title="Same as 3D view: the lower plots use the same colors as the 3D view (by default the FSP ID itself, which is also the vertical axis, so colors always rise from bottom to top). Single color: one color for every point, so density shows instead.">Plot color <select id="pk"><option value="same">same as 3D view</option><option value="one">single color</option></select></label> &nbsp; <label title="Colors of the Gradient mode (low, middle, high). Click a swatch to open your system color picker. The cyclic-hue mode is not affected.">Gradient <input type="color" id="g0"> <input type="color" id="g1"> <input type="color" id="g2"></label> <button id="gz" title="Restore the default gradient for the current light or dark theme">Reset</button></div><pre id="st"></pre>
+<div id="dc"><label title="Points: one dot per station. Mean ID per bin: each cell is colored by the average FSP ID of its stations. ID spread per bin: colored by how widely the FSP IDs vary within the cell (low = clustered IDs). Density per bin: colored by the number of stations in the cell.">Layer <select id="ly" title="Points: one dot per station. Mean ID per bin: each cell is colored by the average FSP ID of its stations. ID spread per bin: colored by how widely the FSP IDs vary within the cell (low = clustered IDs). Density per bin: colored by the number of stations in the cell."><option value="pt">Points</option><option value="mean">Mean ID per bin</option><option value="sd">ID spread per bin</option><option value="dn">Density per bin</option></select></label><label title="Gradient, or cyclic hue (useful if IDs wrap around).">Color <select id="cm" title="Gradient, or cyclic hue (useful if IDs wrap around)."><option value="vir">Gradient</option><option value="cyc">Cyclic hue</option></select></label><label title="Color points (3D view and lower plots) by a metadata field instead of by ID.">Color by <select id="cf" title="Color points (3D view and lower plots) by a metadata field instead of by ID."><option value="">FSP ID</option></select></label><label title="Bin layers divide the view into square cells this many light-years wide (measured across the screen in the current projection) and color each cell by a statistic of the stations inside it. Smaller bins show finer detail but hold fewer stations each; larger bins smooth the picture. Has no effect on the Points layer.">Bin size (Ly) <input type="number" id="bs" value="1" min="1" title="Bin layers divide the view into square cells this many light-years wide (measured across the screen in the current projection) and color each cell by a statistic of the stations inside it. Smaller bins show finer detail but hold fewer stations each; larger bins smooth the picture. Has no effect on the Points layer."></label><label title="Cells with fewer stations than this are left blank in the Mean ID and ID spread layers, because those statistics are unreliable for very few stations.">Min per bin <input type="number" id="mn" value="1" min="1" title="Cells with fewer stations than this are left blank in the Mean ID and ID spread layers, because those statistics are unreliable for very few stations."></label><label title="Point size in pixels.">Point size <input type="number" id="ps" value="3" min="1" max="12" title="Point size in pixels."></label><label title="Spacing of the reference grid in light-years (0 = off). Fit sets it from the size of the data. The grid is fixed in space as three planes through the view centre (X–Z, X–Y, Y–Z); each plane fades in as you look at it more face-on. In the lower plots it adds vertical lines when the horizontal axis is in light-years.">Grid (ly) <input type="number" id="gr" value="1000" min="0"></label></div>
+</main></div>
+<dialog id="help">
+<h2 style="margin-top:0">Help</h2>
+<p class="m">Load a station dump: Spansh <code>https://downloads.spansh.co.uk/galaxy_stations.json.gz</code>, or EDSM <code>stations.json(.gz)</code> then <code>systemsPopulated.json(.gz)</code> (for coordinates), or a CSV with market_id, name, type, allegiance, system_name, x, y, z. Files are read locally; nothing is uploaded.</p>
+<h3>Getting data in</h3>
+<ul>
+<li>
+<b>Keep allegiance containing</b>: optional text filter applied while loading (e.g. federation, empire, alliance, independent). Blank keeps every station; large dumps then need much more memory.</li>
+<li>
+<b>Load</b> parses the chosen files; .json, .json.gz, .zip and .csv are recognised by their content. A percentage and moving dots show progress, and <b>Cancel</b> keeps what has been read. For EDSM, load stations.json first, then systemsPopulated.json, which supplies coordinates and system fields (sys.*). A file already loaded in this session is skipped.</li>
+<li>
+<b>Save dataset</b> writes every loaded station, including ones still waiting for coordinates, so you can load that later instead of the big dumps. <b>compressed</b> (default) saves a .zip; <b>plain JSON</b> saves an uncompressed .json. Either loads with the file picker, as does a .json.gz.</li>
+<li>
+<b>Stations without a Market ID</b> have no FSP ID. They are kept and drawn as white squares in the 3D view (checkbox above it), follow the allegiance, type and metadata filters, and can be selected. They are not part of the lower plots or statistics.</li>
+<li>
+<b>Loading more than one source</b> (e.g. Spansh and EDSM, in any order): stations are merged, not overwritten. They match by Market ID. A station without one matches another by system and station name only across different files, and gains the Market ID if the other file has it; two same-named stations inside one file are kept apart. <b>Merge details</b> (beside Save) lists every such decision. The file loaded first supplies the name, allegiance, type and position; the other adds every field the first lacks, and an allegiance or type disagreement is kept in alt_allegiance / alt_type. The <b>source</b> field records where each station came from, so you can filter on it to see stations only one source has. The status line reports how many duplicates were merged. Caveats: the two sources name their fields differently, so a filter or color on a field leaves out stations that lack it; the dumps may be from different dates; and EDSM stations.json still needs systemsPopulated.json (or another record with coordinates) for positions.</li>
+</ul>
+<h3>Filters (left panel)</h3>
+<ul>
+<li>
+<b>FSP Digits</b>: the FSP ID is the last N digits of the Market ID (FSP ID = Market ID mod 10^N). <b>FSP ID range</b> and <b>FSP ID remainder</b> (FSP ID mod m = r, m = 0 is off) filter on it.</li>
+<li>
+<b>Market ID band</b>: round-numbered blocks of Market IDs that contain stations (count in brackets); choosing one fills <b>Market ID range</b>. <b>Band size</b> sets the block size; blank picks the smallest 1, 2 or 5 × 10^k giving at most 40 bands.</li>
+<li>
+<b>Allegiance</b> and <b>Station type</b>: tick what to include (all / none at the top of each list).</li>
+<li>
+<b>Metadata filters</b>: filter on any field in the data (text, numbers or dates), e.g. id (EDSM station ID, a rough age proxy), sys.date, sys.id64.</li>
+</ul>
+<h3>3D view</h3>
+<ul>
+<li>Drag rotates around the centre of what is currently in view; Shift- or right-drag pans; the wheel zooms about the view centre; double-click or <b>Fit</b> re-fits. The buttons snap to X–Z (top, core up), X–Y or Z–Y. Sol and Sgr A* are marked.</li>
+<li>
+<b>Layer</b>: Points, or per-cell Mean ID, ID spread or Density, using <b>Bin size</b> (light-years, in the current projection) and <b>Min per bin</b>.</li>
+<li>
+<b>Color / Color by</b>: gradient or cyclic hue; Color by defaults to Market ID and can be FSP ID or any metadata field. The gradient stretches across the stations currently shown. <b>Point size</b> also scales the lower plots.</li>
+<li>
+<b>Grid</b>: reference grid spacing in light-years (0 = off); Fit picks one from the data size. <b>Galaxy image</b>: load your own top-down map and the x0,x1,z0,z1 range it covers (defaults are a guess).</li>
+</ul>
+<h3>Lower plots</h3>
+<ul>
+<li>Each plot has an <b>x</b> and a <b>y</b> variable chosen from the same list: position (X, Y, Z), distances from Sol or Sgr A*, azimuth, Market ID, FSP ID, and any numeric or date metadata field. <b>All plots y</b> sets the y variable of all three at once.</li>
+<li>Under the plots: toggles for the orange mean line (mean y in 40 slices of x), the dashed uniform expectation and the grid; <b>Plot color</b> uses the 3D colors or one color so density shows. The statistics line gives n, the mean, a uniformity chi-square and correlations for each y ID in use.</li>
+</ul>
+<h3>Selecting</h3>
+<ul>
+<li>Click a station in any display: it is ringed in red in every display and its full metadata appears in <b>Selection details</b> (left panel, collapsible per station, with Copy JSON). Esc or a click on empty space clears it.</li>
+<li>The click balloon lists the stations underneath; a station name selects that station, a system name selects all of its stations.</li>
+</ul>
+<p class="m">
+<b>Gradient</b> (under the lower plots): three swatches set the low, middle and high colors of the Gradient mode through your system color picker; Reset restores a color-blind-friendly blue-to-yellow default that has no near-black end and adapts to the light or dark theme. Your colors are remembered where the browser allows it.</p>
+<h3>Analysis tools (left panel)</h3>
+<ul>
+<li>
+<b>From the system address (id64)</b>: d.mass_code (0 = a … 7 = h), d.boxel_x/y/z (the boxel’s position inside its sector) and d.system_n2 (the system’s sequence number in that boxel).</li>
+<li>
+<b>Allocation fields</b> compare Market IDs across all loaded stations: d.market_rank (ID order; useful as an axis or color when eras sit billions apart), d.market_gap (step from the previous ID), d.market_offset_in_system (ID minus the lowest ID in the same system) and d.stations_in_system. Gaps and offsets describe only what is loaded, so filtering at load time changes them.</li>
+<li>
+<b>Derived fields</b>: fields starting with d. are calculated when data loads (galactic radius and angle about Sgr A*, elevation from Sol, coordinate ratios, sector position and distance to a sector face, Market ID trailing zeros and set-bit count). Build more from any two variables. They work in plots, Color by and filters.</li>
+<li>
+<b>Bits</b>: extract a Market ID bit field, filter on a 0/1/x pattern, or open the Bit map. The <b>Block table</b> shows the spatial extent of each Market ID block.</li>
+<li>
+<b>Aliases</b>: fields with the same meaning are combined under one name, listed as name = other names.</li>
+</ul>
+<h3>Pattern scan and sharing</h3>
+<ul>
+<li>
+<b>Pattern scan\u2026</b> (Analysis tools) tests every pairing of a Market ID property (each bit, the ID itself, its low digits, its offset inside the system) with position, sector, system-address parts and numeric metadata. It works inside each Market ID block, then combines the evidence into one score Z per pair, shown with the chance level for that many pairs. Stations currently shown are used (filters apply), one per system by default. Click a row to plot the pair; click the block range to filter to it. A high Z is a lead to check on a plot, not proof.</li>
+<li>
+<b>Share view</b> gives a code or a link for the current view: filters, plot and 3D settings, derived fields, gradient and selection. It does not contain data. Paste a code or open a link on a page that has the same data loaded and it applies; if no data is loaded yet it waits for the next load. Anything that cannot be applied, such as a field the other data lacks, is listed. A short note can travel with the code.</li>
+</ul>
+<h3>Polar view</h3>
+<ul>
+<li>Choose a centre (Sol, Sgr A*, the 3D view centre, the selected station or your own x, y, z) and a plane. Angle is the bearing from that centre (or any variable); radius is the distance from it (or any variable). 0° is up and angles run clockwise.</li>
+<li>The orange curve is the mean radius in 5° wedges. The dipole figure says how strongly the radius variable varies with angle and toward which bearing it is highest. The wheel zooms, double-click resets. <b>Save as fields</b> stores d.polar_r and d.polar_angle for the current centre.</li>
+</ul>
+<button>Close</button>
+</dialog>
+<div id="bl"></div>
+<dialog id="ad"></dialog>
+<dialog id="psd">
+<h3>Pattern scan</h3>
+<p class="m">Looks for relationships between Market ID properties (each bit, the ID itself, its low digits, its offset inside the system) and everything else (position, sector, system address parts, numeric metadata). Each pair is tested inside each Market ID block and the evidence is then combined, because IDs from different eras differ in everything. It uses the stations currently shown, so filters apply.</p>
+<div class="ar">
+<label>Blocks <select id="psmode" title="Band size (left panel) sets the block width"><option value="band">Market ID bands</option><option value="all">one block (all shown)</option></select></label>
+<label>Min stations per block <input id="psmin" type="number" value="300" min="50"></label>
+<label>Max per block <input id="psmax" type="number" value="60000" min="1000" title="Larger blocks are sampled evenly across their Market IDs"></label>
+<label title="Stations in one system share system-level values and have neighbouring IDs; using one per system avoids counting the same fact many times"><input id="psone" type="checkbox" checked> one station per system</label>
+</div>
+<div class="ar"><button id="psrun">Run scan</button><button id="pscan">Cancel</button><span id="psstat" class="m"></span></div>
+<div id="psres"></div>
+<p><button id="psclose">Close</button></p>
+</dialog>
+<dialog id="shd">
+<h3>Share this view</h3>
+<p class="m">A view code holds your filters, plot and 3D settings, derived fields and selection, not the data. The other person loads the same dumps (or a saved dataset) and applies the code.</p>
+<label class="m">Note (optional) <input id="shn" maxlength="200" placeholder="what this view shows" size="40"></label>
+<textarea id="shc" readonly rows="4" style="width:100%"></textarea>
+<div class="ar"><button id="shcc">Copy code</button><button id="shcl">Copy link</button><span id="shs" class="m"></span></div>
+<hr>
+<div class="m">Apply a code or link you received</div>
+<textarea id="sha" rows="3" style="width:100%" placeholder="paste a code or link here"></textarea>
+<div class="ar"><button id="shap">Apply</button></div>
+<div id="shm" class="m"></div>
+<p><button id="shx">Close</button></p>
+</dialog>
+
+<script>/* ===== 00-util.js ===== */
+/* 00-util.js: small helpers shared by every module. */
+const $ = i => document.getElementById(i);
+const DPR = window.devicePixelRatio || 1;
+const cs = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/** First property of o among the given names that is neither null nor empty. */
+const g = (o, ...k) => { for (const x of k) if (o[x] != null && o[x] !== '') return o[x]; };
+/** Escape text for use inside innerHTML. */
+const hx = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+/** Yield to the browser so it can repaint and run timers. */
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+/* ===== 10-state.js ===== */
+/* 10-state.js: the data the loader produces and the settings it reads.
+   S    stations with a Market ID and coordinates
+   NM   located stations with no Market ID
+   pend stations still waiting for coordinates from a systems file
+   need/sys  join keys wanted by pending stations, and the system rows found for them */
+/* Shown set and display state shared by every view */
+let F = [];          // stations with a Market ID and coordinates that pass the current filters
+let M = 1e4, N = 4;  // FSP ID modulus and digit count
+let NV = [];         // located stations without a Market ID that pass the filters
+const S = [], NM = [], pend = [], need = new Set(), sys = new Map();
+let LA = '';   // load-time allegiance filter (lower case); blank keeps everything
+let SRC = '';  // name of the file being loaded, stamped on each record as m.source
+/** Field names that may hold a Market ID / system name in different sources. */
+const MK = ['marketId', 'market_id', 'marketid'];
+const SN = ['systemName', 'system_name', 'systemname'];
+
+/* ===== 20-source.js ===== */
+/* 20-source.js: open a file as a stream of text, whatever its container.
+   Plain text, gzip and zip are recognised from their first bytes, not from the file name,
+   so a saved dataset keeps loading however it has been renamed. Progress is measured in
+   compressed bytes read, which is what the user sees on disk. */
+async function sniff(file) {
+  const b = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+  if (b[0] === 0x1f && b[1] === 0x8b) return 'gzip';
+  if (b[0] === 0x50 && b[1] === 0x4b && b[2] === 3 && b[3] === 4) return 'zip';
+  return 'plain';
+}
+/** Locate the single entry of a zip file (reads only its local header). */
+async function zipEntry(file) {
+  const dv = new DataView(await file.slice(0, 30).arrayBuffer());
+  const flags = dv.getUint16(6, true), method = dv.getUint16(8, true), size = dv.getUint32(18, true);
+  const n = dv.getUint16(26, true), extra = dv.getUint16(28, true);
+  if (flags & 8) throw new Error('this zip defers its sizes (data descriptor), which is not supported; use a .json, a .gz, or a zip saved by this tool');
+  if (method !== 0 && method !== 8) throw new Error('unsupported zip compression method ' + method);
+  const name = new TextDecoder().decode(new Uint8Array(await file.slice(30, 30 + n).arrayBuffer()));
+  return { name, method, start: 30 + n + extra, size };
+}
+async function openText(file) {
+  const kind = await sniff(file);
+  let blob = file, total = file.size, entry = null;
+  if (kind === 'zip') { entry = await zipEntry(file); blob = file.slice(entry.start, entry.start + entry.size); total = entry.size; }
+  let read = 0;
+  const counter = new TransformStream({ transform(c, ctl) { read += c.byteLength; ctl.enqueue(c); } });
+  let s = blob.stream().pipeThrough(counter);
+  if (kind === 'gzip') s = s.pipeThrough(new DecompressionStream('gzip'));
+  else if (kind === 'zip' && entry.method === 8) s = s.pipeThrough(new DecompressionStream('deflate-raw'));
+  const reader = s.pipeThrough(new TextDecoderStream()).getReader();
+  return {
+    kind, name: entry ? entry.name : file.name, total,
+    get read() { return read; },
+    async next() { const r = await reader.read(); return r.done ? null : r.value; },
+    cancel() { try { reader.cancel(); } catch (e) { /* already closed */ } },
+  };
+}
+
+/* ===== 30-records.js ===== */
+/* 30-records.js: turn one source record into a station record.
+   Every scalar field of the source (one nested level deep) is kept in r.m under its own name. */
+const SKIP_KEYS = /^(coords|stations|factions|bodies|commodities|outfitting|ships)$/;
+function flat(o, p = '') {
+  const r = {};
+  for (const k in o) {
+    const v = o[k];
+    if (v == null || SKIP_KEYS.test(k)) continue;
+    if (Array.isArray(v)) { if (v.length < 30 && v.every(x => typeof x === 'string')) r[p + k] = v.join('; '); }
+    else if (typeof v === 'object') { for (const j in v) { const w = v[j]; if (w != null && typeof w !== 'object') r[p + k + '.' + j] = w; } }
+    else r[p + k] = v;
+  }
+  return r;
+}
+/** Heuristic class of a system name: procedural sector name, catalogue name, or a named system. */
+const cls = n => /sector/i.test(n) || /\b[A-Z]{1,2}-[A-Z] [a-z]\d/.test(n) ? 'procedural'
+  : /^(HIP|HD|HR|GJ|LFT|LTT|LHS|Wolf|Ross|BD|CD|CPD|LP|LPM|2MASS|TYC|NLTT|Gliese|\d)/i.test(n) ? 'catalog' : 'named';
+/** Station record from one source station s. c = coordinates if the caller knows them,
+    sn/sm = the system's name and flattened sys.* fields when the station is nested inside a system row.
+    Returns null for stations that are filtered out (allegiance filter, fleet carriers). */
+function mkRecord(s, c, sn, sm) {
+  const mk = g(s, ...MK);
+  const id = Number(mk != null ? mk : MK.some(k => k in s) ? 0 : s.id) || 0;
+  const al = String(g(s, 'allegiance') || 'None'), ty = String(g(s, 'type') || '?');
+  if ((LA && !al.toLowerCase().includes(LA)) || /carrier/i.test(ty)) return null;
+  c = c || s.coords || (s.system_x != null ? { x: s.system_x, y: s.system_y, z: s.system_z } : (g(s, 'x') != null ? s : null));
+  const sy = sn || g(s, ...SN) || '?';
+  const r = { id, al, ty, nm: s.name || s.stationName || '?', sy,
+    m: { ...flat(s), ...sm, sys_name_class: cls(String(sy)), ...(id ? { market_id: id } : {}) } };
+  if (c && isFinite(+c.x) && isFinite(+c.y) && isFinite(+c.z)) { r.x = +c.x; r.y = +c.y; r.z = +c.z; }
+  return r;
+}
+
+/* ===== 40-merge.js ===== */
+/* 40-merge.js: combine records from several sources without duplicating stations.
+   Identity: two records are the same station if they share a Market ID. A record with no Market ID
+   matches another by system and station name, but only across different source files (or when one
+   of them comes from a saved dataset): two rows in one dump with the same system and name are kept
+   apart and logged, because they might be different stations. The record that arrived first keeps
+   its name, allegiance, type and position; the other contributes every field the first lacks, and
+   disagreements on allegiance or type are kept in alt_allegiance / alt_type. */
+const byId = new Map(), byName = new Map(), bySys = new Map();
+const DUP = { id: 0, name: 0, up: 0, conf: 0, same: 0 };
+const MLOG = [];          // up to 500 merge decisions, shown by the Merge details button
+const LOADED = new Set(); // name|size|modified of files already loaded this session
+const nk = r => (r.sy + '|' + r.nm).toLowerCase();
+const srcOf = r => String(r.m.source || '').split(' + ').filter(Boolean);
+function logMerge(kind, e, r) {
+  if (MLOG.length < 500) MLOG.push({ kind, sy: e.sy, nm: e.nm, eid: e.id, rid: r.id, esrc: e.m.source, rsrc: r.m.source });
+}
+function addS(r) { (r.id ? S : NM).push(r); }
+function register(r, n) {
+  if (r.id) byId.set(r.id, r);
+  if (!byName.has(n)) byName.set(n, r);
+  const sk = String(r.sy).toLowerCase();
+  if (!bySys.has(sk)) bySys.set(sk, []);
+  bySys.get(sk).push(r);
+}
+/** Merge r into an existing record if it is the same station. Returns true if it was merged away. */
+function dedupe(r) {
+  r.m = r.m || {};
+  if (!r.m.source) r.m.source = SRC;
+  const n = nk(r);
+  let e = r.id ? byId.get(r.id) : null, how = 'id';
+  if (!e) {
+    const q = byName.get(n);
+    if (q && (!q.id || !r.id)) {
+      const otherFile = !srcOf(r).some(s => srcOf(q).includes(s));
+      if (otherFile || r._ds || q._ds) {
+        e = q; how = 'name';
+        if (r.id && !q.id) {   // the earlier record had no Market ID: it gains this one
+          const i = NM.indexOf(q);
+          if (i >= 0) { NM.splice(i, 1); S.push(q); }
+          q.id = r.id; q.m.market_id = r.id; byId.set(r.id, q); DUP.up++;
+        }
+      } else { DUP.same++; logMerge('kept separate: same file, same system and name', q, r); }
+    }
+  }
+  if (!e) { register(r, n); return false; }
+  DUP[how]++;
+  logMerge(how === 'id' ? 'merged by Market ID' : 'merged by system and name', e, r);
+  for (const k in r.m) if (!(k in e.m)) e.m[k] = r.m[k];
+  if (r.m.source && !String(e.m.source).includes(r.m.source)) e.m.source += ' + ' + r.m.source;
+  if (r.al !== e.al && !e.m.alt_allegiance) { e.m.alt_allegiance = r.al; DUP.conf++; }
+  if (r.ty !== e.ty && !e.m.alt_type) { e.m.alt_type = r.ty; DUP.conf++; }
+  if (e.x == null && r.x != null) { e.x = r.x; e.y = r.y; e.z = r.z; }
+  return true;
+}
+/** Give pending stations coordinates (and system fields) from the system rows seen so far. */
+function resolve() {
+  const keep = [];
+  for (const r of pend) {
+    const c = sys.get(r.k[0]) || sys.get(r.k[1]);
+    if (r.x != null) { if (c) for (const q in c._m) if (!(q in r.m)) r.m[q] = c._m[q]; addS(r); continue; }
+    if (c) { r.x = +c.x; r.y = +c.y; r.z = +c.z; for (const q in c._m) if (!(q in r.m)) r.m[q] = c._m[q]; addS(r); }
+    else keep.push(r);
+  }
+  pend.length = 0;
+  for (const r of keep) pend.push(r);
+}
+/** One-line summary of what merging did. */
+const dupNote = () => {
+  const t = DUP.id + DUP.name;
+  const parts = [];
+  if (t) parts.push(`${t} duplicate${t > 1 ? 's' : ''} merged (${DUP.id} by Market ID, ${DUP.name} by system and name${DUP.up ? `, ${DUP.up} gained a Market ID` : ''}${DUP.conf ? `; ${DUP.conf} allegiance/type disagreements kept in alt_* fields` : ''})`);
+  if (DUP.same) parts.push(`${DUP.same} same-file name coincidence${DUP.same > 1 ? 's' : ''} kept separate`);
+  return parts.length ? ' \u00b7 ' + parts.join(' \u00b7 ') : '';
+};
+
+/* ===== 50-parse.js ===== */
+/* 50-parse.js: read records out of EDSM, Spansh, CSV and saved-dataset files.
+   JSON is read as a stream: files with one record per line take a fast path (JSON.parse per line);
+   anything else falls back to a bracket-matching scanner. Neither needs the whole file in memory. */
+/** System addresses can exceed 2^53, where JSON numbers lose their low bits (the mass code): keep those as strings. */
+const BIG = /\d{16}/;
+const quoteBig = t => !BIG.test(t) ? t : t.replace(/"(id64|systemId64|system_id64|systemAddress|system_address)"\s*:\s*(\d{16,})/g, '"$1":"$2"');
+/** One station row from a source. */
+function stn(s, c, sn, key, sm) {
+  const r = mkRecord(s, c, sn, sm);
+  if (!r) return;
+  if (r.x != null) { if (!dedupe(r)) addS(r); return; }
+  if (dedupe(r)) return;
+  const k0 = key != null && key !== '' ? String(key) : (g(s, 'systemId64', 'system_id64') != null ? String(g(s, 'systemId64', 'system_id64')) : '');
+  const k1 = r.sy === '?' ? '' : String(r.sy).toLowerCase();
+  r.k = [k0, k1];
+  pend.push(r);
+  if (k0) need.add(k0);
+  if (k1) need.add(k1);
+}
+/** One parsed top-level element of a file: a system row, a station row, or part of a saved dataset. */
+function ing(o) {
+  if (Array.isArray(o)) return dsRow(o);
+  if (o.fspDataset) return dsHeader(o);
+  if (o.m && o.al && o.x != null) return dsRecordV1(o);
+  const c = o.coords, key = g(o, 'id64', 'systemId64', 'system_id64'), nm = o.name;
+  if (c && nm) {
+    const a = key != null ? String(key) : '', b = String(nm).toLowerCase();
+    const L = bySys.get(b);
+    if (L) { const m2 = flat(o, 'sys.'); for (const r of L) { for (const q in m2) if (!(q in r.m)) r.m[q] = m2[q]; if (r.x == null) { r.x = +c.x; r.y = +c.y; r.z = +c.z; } } }
+    if ((a && need.has(a)) || need.has(b)) {
+      const cc = { x: c.x, y: c.y, z: c.z, _m: flat(o, 'sys.') };
+      if (a) sys.set(a, cc);
+      sys.set(b, cc);
+    }
+  }
+  if (Array.isArray(o.stations)) {
+    const sm = flat(o, 'sys.'); sm['sys.n_stations'] = o.stations.length;
+    o.stations.forEach(s => stn(s, c, nm, key, sm));
+  } else if (g(o, ...MK) != null || (typeof o.type === 'string' && g(o, ...SN))) stn(o, null, null, null);
+}
+const splitCSV = l => {
+  const o = []; let c = '', q = 0;
+  for (const ch of l.replace(/\r$/, '')) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(c); c = ''; } else c += ch; }
+  o.push(c); return o;
+};
+/** Bracket-matching scanner: calls onEl with each element of the top-level array (or each top-level object). */
+function makeScanner(onEl, init) {
+  let depth = (init && init.depth) || 0, top = init ? init.top : null, ins = 0, esc = 0, cur = null, bad = 0;
+  return {
+    feed(ch) {
+      let st = cur === null ? -1 : 0;
+      for (let i = 0; i < ch.length; i++) {
+        const c = ch.charCodeAt(i);
+        if (ins) { if (esc) esc = 0; else if (c === 92) esc = 1; else if (c === 34) ins = 0; continue; }
+        if (c === 34) { ins = 1; continue; }
+        if (c === 123 || c === 91) { if (top === null) top = c === 91; if (depth === (top ? 1 : 0) && cur === null) { st = i; cur = ''; } depth++; }
+        else if (c === 125 || c === 93) {
+          depth--;
+          if (depth === (top ? 1 : 0) && cur !== null) { try { onEl(JSON.parse(quoteBig(cur + ch.slice(st, i + 1)))); } catch (e) { bad++; } cur = null; st = -1; }
+        }
+      }
+      if (cur !== null) cur += ch.slice(st);
+    },
+    get bad() { return bad; },
+  };
+}
+/** Parse one file into the shared state. P = { cancel, tick(src, count) }. Returns { count, bad }. */
+async function parseFile(f, P) {
+  const src = await openText(f);
+  let count = 0, bad = 0, yieldAt = performance.now();
+  const emit = o => { count++; try { ing(o); } catch (e) { bad++; if (bad <= 3) console.warn('record skipped:', e); } };
+  const pace = async () => { const t = performance.now(); if (t - yieldAt > 40) { P.tick(src, count); await tick(); yieldAt = performance.now(); } };
+  let first = await src.next();
+  if (first === null) return { count: 0, bad: 0 };
+  first = first.replace(/^\uFEFF/, '');
+  const lead = first.trimStart()[0];
+  if (lead !== '[' && lead !== '{') {                       // CSV with a header row
+    let buf = first, hd = null;
+    for (;;) {
+      const ls = buf.split('\n'); buf = ls.pop();
+      for (const l of ls) {
+        if (!l.trim()) continue;
+        if (!hd) { hd = splitCSV(l).map(h => h.trim().replace(/\s+/g, '_').toLowerCase()); continue; }
+        const v = splitCSV(l), o = {}; hd.forEach((h, i) => o[h] = v[i]); emit(o);
+      }
+      if (P.cancel) break;
+      await pace();
+      const nx = await src.next(); if (nx === null) break; buf += nx;
+    }
+    if (buf.trim() && hd && !P.cancel) { const v = splitCSV(buf), o = {}; hd.forEach((h, i) => o[h] = v[i]); emit(o); }
+    if (P.cancel) src.cancel();
+    return { count, bad };
+  }
+  // JSON: gather a few lines to decide whether it is one element per line
+  let buf = first;
+  while (buf.split('\n', 5).length < 5) { const nx = await src.next(); if (nx === null) break; buf += nx; }
+  const parse1 = ln => { const t = ln.trim().replace(/,$/, ''); if (!t || t === '[' || t === ']') return null; try { return JSON.parse(quoteBig(t)); } catch (e) { return undefined; } };
+  const probe = buf.split('\n', 4).map(parse1);
+  const lines = probe.length > 1 && probe[0] === null && buf.split('\n', 1)[0].trim() === '[' && probe.every(v => v !== undefined) && probe.some(v => v);
+  let mode = lines ? 'lines' : 'scan', carry = '';
+  const scn = makeScanner(emit, lines ? { depth: 1, top: true } : null);
+  const handle = text => {
+    if (mode === 'scan') { scn.feed(text); return; }
+    const parts = (carry + text).split('\n'); carry = parts.pop();
+    for (let i = 0; i < parts.length; i++) {
+      const v = parse1(parts[i]);
+      if (v === null) continue;
+      if (v === undefined) { mode = 'scan'; scn.feed(parts.slice(i).join('\n') + '\n' + carry); carry = ''; return; }
+      emit(v);
+    }
+  };
+  // some sources deliver very large chunks: work through them in slices so the page stays responsive
+  const feed = async t => { for (let i = 0; i < t.length && !P.cancel; i += 1 << 18) { handle(t.slice(i, i + (1 << 18))); await pace(); } };
+  await feed(buf);
+  while (!P.cancel) { const nx = await src.next(); if (nx === null) break; await feed(nx); }
+  if (mode === 'lines' && carry.trim() && !P.cancel) { const v = parse1(carry); if (v) emit(v); }
+  if (P.cancel) src.cancel();
+  return { count, bad: bad + scn.bad };
+}
+
+/* ===== 60-persist.js ===== */
+/* 60-persist.js: save and reload the loaded stations without re-parsing the big dumps.
+   Format "fspDataset 2" is a JSON array with one element per line:
+     header   {"fspDataset":2, keys:[metadata field names], sources:[file names], ...}
+     systems  ["S", name, {keyIndex: value}]      system-level (sys.*) fields, stored once per system
+     stations ["T", marketId, name, systemIndex, allegiance, type, x, y, z, sourceIndex, {keyIndex: value}, joinKeys?]
+   Station fields that equal the system's, and everything derivable (d.* fields, market_id, source,
+   sys_name_class), are left out and rebuilt on load; a null value means "absent". Stations still
+   waiting for coordinates are saved too (x, y, z null, with their join keys), so nothing is dropped.
+   Older saves (one object per station) still load. */
+const DS_SKIP = k => k === 'source' || k === 'market_id' || k === 'sys_name_class' || k.startsWith('d.');
+let DS = null;   // reader state for the dataset being loaded
+function datasetParts() {
+  const all = S.concat(NM, pend);
+  const keys = [], kix = new Map(), srcs = [], six = new Map(), sysIdx = new Map(), sysList = [];
+  const K = k => { let i = kix.get(k); if (i == null) { i = keys.length; keys.push(k); kix.set(k, i); } return i; };
+  const SR = v => { let i = six.get(v); if (i == null) { i = srcs.length; srcs.push(v); six.set(v, i); } return i; };
+  for (const s of all) {
+    if (!sysIdx.has(s.sy)) {
+      const o = {}; for (const k in s.m) if (k.startsWith('sys.')) o[k] = s.m[k];
+      sysIdx.set(s.sy, sysList.length); sysList.push([s.sy, o]);
+    }
+  }
+  const rows = [];
+  for (const s of all) {
+    const si = sysIdx.get(s.sy), cm = sysList[si][1], o = {};
+    for (const k in s.m) { if (DS_SKIP(k)) continue; if (k.startsWith('sys.') && cm[k] === s.m[k]) continue; o[K(k)] = s.m[k]; }
+    for (const k in cm) if (!(k in s.m)) o[K(k)] = null;
+    const pending = s.x == null;
+    const row = ['T', s.id || 0, s.nm, si, s.al, s.ty, pending ? null : s.x, pending ? null : s.y, pending ? null : s.z, SR(s.m.source || ''), o];
+    if (pending) row.push(s.k);
+    rows.push(JSON.stringify(row));
+  }
+  const sysRows = sysList.map(([n, o]) => { const q = {}; for (const k in o) q[K(k)] = o[k]; return JSON.stringify(['S', n, q]); });
+  const header = JSON.stringify({ fspDataset: 2, app: 'FSP ID Explorer', created: new Date().toISOString(), counts: { located: S.length, noMarketId: NM.length, pending: pend.length }, keys, sources: srcs });
+  const lines = [header, ...sysRows, ...rows], parts = ['[\n'];
+  for (let i = 0; i < lines.length; i += 2000) parts.push(lines.slice(i, i + 2000).join(',\n') + (i + 2000 < lines.length ? ',\n' : '\n'));
+  parts.push(']\n');
+  return parts;
+}
+function dsHeader(o) { DS = { keys: o.keys || [], srcs: o.sources || [], sys: [], names: [] }; }
+function dsRow(a) {
+  if (!DS) throw new Error('dataset rows before header');
+  if (a[0] === 'S') {
+    const m = {}; for (const k in a[2]) m[DS.keys[k]] = a[2][k];
+    DS.names.push(a[1]); DS.sys.push(m); return;
+  }
+  const [, id, nm, si, al, ty, x, y, z, sr, mo, join] = a;
+  const m = { ...DS.sys[si] };
+  for (const k in mo) { const key = DS.keys[k]; if (mo[k] === null) delete m[key]; else m[key] = mo[k]; }
+  const sy = DS.names[si], r = { id, nm, sy, al, ty, m, _ds: true };
+  if (DS.srcs[sr]) m.source = DS.srcs[sr];
+  m.sys_name_class = cls(String(sy));
+  if (id) m.market_id = id;
+  if (x != null) { r.x = x; r.y = y; r.z = z; if (!dedupe(r)) addS(r); return; }
+  if (dedupe(r)) return;
+  r.k = join || ['', String(sy).toLowerCase()]; pend.push(r);
+  if (r.k[0]) need.add(r.k[0]);
+  if (r.k[1]) need.add(r.k[1]);
+}
+/** Records from saves made before format 2: one object per station. */
+function dsRecordV1(o) {
+  delete o.v; delete o.k; o._ds = true;
+  if (o.id && o.m.market_id == null) o.m.market_id = o.id;
+  if (!dedupe(o)) addS(o);
+}
+/* ---- containers ---- */
+const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crcOfParts(parts) {
+  const enc = new TextEncoder(); let c = 0xFFFFFFFF, size = 0;
+  for (const p of parts) { const u = typeof p === 'string' ? enc.encode(p) : p; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ (c >>> 8); size += u.length; }
+  return { crc: (c ^ 0xFFFFFFFF) >>> 0, size };
+}
+const squeeze = (blob, kind) => new Response(blob.stream().pipeThrough(new CompressionStream(kind))).arrayBuffer();
+/** A valid one-file .zip (deflate) holding the dataset; readable by any unzip tool and by this tool. */
+async function zipOf(parts, name) {
+  const { crc, size } = crcOfParts(parts), comp = await squeeze(new Blob(parts), 'deflate-raw');
+  const nb = new TextEncoder().encode(name), d = new Date();
+  const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const lfh = new DataView(new ArrayBuffer(30)), cdh = new DataView(new ArrayBuffer(46)), eo = new DataView(new ArrayBuffer(22));
+  lfh.setUint32(0, 0x04034b50, true); lfh.setUint16(4, 20, true); lfh.setUint16(6, 0x0800, true); lfh.setUint16(8, 8, true);
+  lfh.setUint16(10, tm, true); lfh.setUint16(12, dt, true); lfh.setUint32(14, crc, true); lfh.setUint32(18, comp.byteLength, true); lfh.setUint32(22, size, true); lfh.setUint16(26, nb.length, true);
+  cdh.setUint32(0, 0x02014b50, true); cdh.setUint16(4, 20, true); cdh.setUint16(6, 20, true); cdh.setUint16(8, 0x0800, true); cdh.setUint16(10, 8, true);
+  cdh.setUint16(12, tm, true); cdh.setUint16(14, dt, true); cdh.setUint32(16, crc, true); cdh.setUint32(20, comp.byteLength, true); cdh.setUint32(24, size, true); cdh.setUint16(28, nb.length, true);
+  eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, 1, true); eo.setUint16(10, 1, true); eo.setUint32(12, 46 + nb.length, true); eo.setUint32(16, 30 + nb.length + comp.byteLength, true);
+  return new Blob([lfh, nb, comp, cdh, nb, eo], { type: 'application/zip' });
+}
+const gzipOf = async parts => new Blob([await squeeze(new Blob(parts), 'gzip')], { type: 'application/gzip' });
+
+/* ===== 65-colors.js ===== */
+/* 65-colors.js: Colour scales, the colour index of each station, and the point rasteriser. */
+const ST=['#5064e1','#2896c8','#28b996','#87d75a','#f5d028'].map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
+const LN = {};   // cache of numeric colour tables
+let CC = null;   // cache of the colour index of each shown station
+const GD={dark:['#5e9bff','#35b6d6','#3fc98b','#a6d94f','#f7d02c'],light:['#3a6fe0','#1f96c4','#1fa971','#8fb51e','#d9a400']},rgbHex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join(''),isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+let GC = false;   // true once the user has picked their own gradient colours
+const LUT=m=>Array.from({length:256},(_,i)=>{const t=i/255;if(m==='cyc')return`hsl(${t*360},80%,55%)`;const p=t*4,j=Math.min(3,p|0),f=p-j,a=ST[j],b=ST[j+1];return`rgb(${a.map((v,n)=>v+(b[n]-v)*f|0)})`});
+function cfn(){const k=$('cf').value,t=FD[k];
+ if(!k){let lo=1e18,hi=-1e18;for(const s of F){lo=Math.min(lo,s.v);hi=Math.max(hi,s.v)}const f=s=>Math.round((s.v-lo)/(hi-lo||1)*255);f.lab=[String(lo),String(hi)];return f}
+ const vv=s=>t==='dt'?dv(s.m[k]):t==='num'?+s.m[k]:String(s.m[k]);
+ if(t==='cat'||t==='txt'){const u=[...new Set(F.map(vv))].sort(),ix=new Map(u.map((x,i)=>[x,i])),f=s=>Math.floor((ix.get(vv(s))+.5)/u.length*255);f.lab=[k,u.length+' values'];return f}
+ const a=F.map(vv).filter(x=>!isNaN(x)).sort((p,q)=>p-q),lo=a[a.length*.02|0]??0,hi=a[Math.min(a.length-1,a.length*.98|0)]??1,fm=x=>t==='dt'?new Date(x).toISOString().slice(0,10):String(+x.toFixed(2)),f=s=>{const x=vv(s);return isNaN(x)?0:Math.max(0,Math.min(255,Math.round((x-lo)/(hi-lo||1)*255)))};f.lab=[k+' '+fm(lo),fm(hi)];return f}
+function cidx(){const k=$('cf').value;if(CC&&CC.F===F&&CC.k===k)return CC;const f=cfn(),a=new Uint8Array(F.length);for(let i=0;i<F.length;i++)a[i]=f(F[i]);return CC={F,k,a,lab:f.lab}}
+function LUTN(m){return LN[m]||(LN[m]=Array.from({length:256},(_,i)=>{const t=i/255;if(m==='cyc'){const h=Math.min(5.999,t*6),f=h%1,q=1-f;return[[1,f,0],[q,1,0],[0,1,f],[0,q,1],[f,0,1],[1,0,q]][h|0].map(v=>Math.round(255*(v*.72+.19)))}const p=t*4,j=Math.min(3,p|0),f=p-j,a=ST[j],b=ST[j+1];return a.map((v,n)=>v+(b[n]-v)*f|0)}))}
+function raster(c,sx,sy,a,z,lut,al=1){const W=c.width,H=c.height;if(!W||!H)return document.createElement('canvas');let R=c._rb;
+ if(!R||R.W!==W||R.H!==H){const im=new ImageData(W,H),oc=document.createElement('canvas');oc.width=W;oc.height=H;R=c._rb={W,H,im,d:im.data,d32:new Uint32Array(im.data.buffer),oc,ox:oc.getContext('2d')}}
+ const{d,d32}=R,n=a.length,sp=[];d32.fill(0);
+ if(z<=2.5){const s=Math.max(1,Math.round(z)),o=-(s>>1);for(let j=0;j<s;j++)sp.push([o+j,o,o+s-1])}else{const r=z/2,R2=r*r-.5,m=Math.ceil(r);for(let j=-m;j<=m;j++){const t=R2-j*j;if(t>=0){const w=Math.floor(Math.sqrt(t));sp.push([j,-w,w])}}}
+ const pk=lut.map(v=>(255<<24)|(v[2]<<16)|(v[1]<<8)|v[0]);
+ for(let p=0;p<n;p++){const X=Math.round(sx[p]),Y0=Math.round(sy[p]),k=a[p],col=pk[k],v=lut[k];
+  for(let q=0;q<sp.length;q++){const y=Y0+sp[q][0];if(y<0||y>=H)continue;const xs=Math.max(0,X+sp[q][1]),xe=Math.min(W-1,X+sp[q][2]),b=y*W;
+   if(al>=1){for(let x=xs;x<=xe;x++)d32[b+x]=col}
+   else for(let x=xs;x<=xe;x++){const i=(b+x)*4,da=d[i+3]/255,oa=al+da*(1-al),w=da*(1-al);d[i]=(v[0]*al+d[i]*w)/oa;d[i+1]=(v[1]*al+d[i+1]*w)/oa;d[i+2]=(v[2]*al+d[i+2]*w)/oa;d[i+3]=oa*255}}}
+ R.ox.putImageData(R.im,0,0);return R.oc}
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+function gset(h){ST.length=0;h.forEach(x=>ST.push(hexRGB(x)));for(const k in LN)delete LN[k]}
+function gdef(){const d=GD[isDark()?'dark':'light'];gset(d);$('g0').value=d[0];$('g1').value=d[2];$('g2').value=d[4]}
+function gcus(){const c=['g0','g1','g2'].map(i=>hexRGB($(i).value)),mx=(a,b)=>a.map((v,i)=>Math.round((v+b[i])/2));gset([c[0],mx(c[0],c[1]),c[1],mx(c[1],c[2]),c[2]].map(rgbHex));try{localStorage.setItem('fspGrad',JSON.stringify(c.map(rgbHex)))}catch(e){}}
+
+/* ===== 70-fields.js ===== */
+/* 70-fields.js: Field types, aliases, derived fields, and how fields are named in lists. */
+let FD = {};     // type of each metadata field: num, dt, cat or txt
+let CFV;         // the user's last explicit Color by choice
+const AL={market_id:['marketId','marketid'],system_name:['systemName'],system_id64:['systemId64','sys.id64','systemAddress','system_address'],distance_to_arrival:['distanceToArrival'],update_time:['updateTime.information','updateTime','updated_at'],economy:['primaryEconomy','primary_economy'],second_economy:['secondEconomy','secondaryEconomy','secondary_economy'],controlling_faction:['controllingFaction.name','controllingFaction','controllingMinorFaction','controlling_minor_faction']},SO=[-49985,-40985,-24105];
+const dv=v=>Date.parse(String(v).replace(' ','T').replace(/\+00$/,'Z'));
+function scan(){const st={};FD={};for(const s of S)for(const k in s.m){const v=s.m[k],e=st[k]||(st[k]={n:0,nu:0,dt:0,u:new Set()});e.n++;if(typeof v==='string'&&/^\d{4}-\d\d-\d\d/.test(v))e.dt++;else if(v!==''&&!isNaN(+v)&&typeof v!=='boolean')e.nu++;if(e.u.size<=40)e.u.add(String(v))}
+ for(const k in st){const e=st[k];FD[k]=e.dt>.9*e.n?'dt':e.nu>.9*e.n?'num':e.u.size<=40?'cat':'txt'}
+ for(const id of['ff','cf']){const el=$(id);el.length=1;Object.keys(FD).sort().forEach(k=>{if(id==='cf'&&FD[k]==='txt')return;el.add(new Option(k+' ('+FD[k]+')',k))})}}
+const mv=(s,k)=>FD[k]==='dt'?dv(s.m[k]):+s.m[k];
+const fv=(k,v)=>!isFinite(v)?'':k.startsWith('m:')&&FD[k.slice(2)]==='dt'?new Date(v).toISOString().slice(0,10):Math.round(v).toLocaleString('en-US');
+function defCf(){const cf=$('cf'),v=CFV!==undefined?CFV:'market_id',o=[...cf.options].find(q=>q.value==='market_id');if(o)o.textContent='Market ID';cf.value=[...cf.options].some(q=>q.value===v)?v:''}
+function relabel(){[...pc.flatMap(o=>[o.s,o.ys]),$('yk')].forEach(sel=>[...sel.options].forEach(o=>{o.textContent=o.textContent.replace(/^(x: |y: |FSP ID vs |Market ID vs |ID vs )/,'')}))}
+function plotVars(){const ks=Object.keys(FD).filter(k=>FD[k]==='num'||FD[k]==='dt').sort();[...pc.flatMap(o=>[o.s,o.ys]),$('yk')].forEach(s=>{const cur=s.value;[...s.options].filter(o=>o.value.startsWith('m:')).forEach(o=>o.remove());ks.forEach(k=>s.add(new Option(k+' (metadata)','m:'+k)));if([...s.options].some(o=>o.value===cur))s.value=cur})}
+function alias(m){for(const c in AL)for(const a of AL[c])if(m[a]!=null&&m[a]!==''){if(m[c]==null||m[c]==='')m[c]=m[a];delete m[a]}}
+function aliasLabels(){[...pc.flatMap(o=>[o.s,o.ys]),$('yk'),$('cf'),$('ff')].forEach(sel=>[...sel.options].forEach(o=>{const a=AL[o.value.replace(/^m:/,'')];if(a&&!o.textContent.includes(' = '))o.textContent+=' = '+a.slice(0,2).join(', ')}))}
+function derive(L){const D=180/Math.PI;for(const s of L){const m=s.m,{x,y,z}=s,dx=x-25.2,dz=z-25900;alias(m);
+ m['d.gal_r']=+Math.hypot(dx,dz).toFixed(1);m['d.gal_angle']=+(Math.atan2(dx,-dz)*D).toFixed(3);m['d.sol_elev']=+(Math.atan2(y,Math.hypot(x,z))*D).toFixed(2);
+ if(y)m['d.x_over_y']=+(x/y).toFixed(4);if(z){m['d.x_over_z']=+(x/z).toFixed(4);m['d.y_over_z']=+(y/z).toFixed(4)}
+ const f=[x,y,z].map((v,i)=>(v-SO[i])/1280),c=f.map(Math.floor);m['d.sector_x']=c[0];m['d.sector_y']=c[1];m['d.sector_z']=c[2];m['d.sector']=c.join(',');m['d.sector_edge_ly']=+(Math.min(...f.map((v,i)=>Math.min(v-c[i],1+c[i]-v)))*1280).toFixed(1);
+ const q=decodeSystem(m.system_id64);if(q){m['d.mass_code']=q.mc;m['d.boxel_x']=q.xb;m['d.boxel_y']=q.yb;m['d.boxel_z']=q.zb;m['d.system_n2']=q.n2}
+ if(s.id){let t=0,p=0,v=s.id;while(v%2===0){v/=2;t++}for(v=s.id;v;v=Math.floor(v/2))p+=v%2;m['d.id_trailing_zeros']=t;m['d.id_popcount']=p}}}
+function refresh(){scan();defCf();plotVars();aliasLabels();relabel();update()}
+function addDerived(name,fn){for(const s of S.concat(NM)){const v=fn(s);if(isFinite(v))s.m[name]=v;else delete s.m[name]}refresh()}
+function applyAliases(){for(const l of $('alx').value.split('\n')){const[c,a]=l.split('=').map(t=>t&&t.trim());if(c&&a&&c!==a)(AL[c]=AL[c]||[]).push(a)}for(const s of S.concat(NM))alias(s.m);if(S.length)refresh()}
+/** Split a system address into its parts (Stellar Forge layout, low bits first):
+    mass code (3), z boxel (7-mc), z sector (7), y boxel (7-mc), y sector (6), x boxel (7-mc), x sector (7),
+    sequence number (11+3*mc). Returns null if the value is missing or was rounded before we saw it. */
+const ID64 = new Map();   // many stations share a system: decode each address once
+function decodeSystem(v) { if (!ID64.has(v)) ID64.set(v, decodeId64(v)); return ID64.get(v); }
+function decodeId64(v) {
+  if (v == null || v === '' || (typeof v === 'number' && !Number.isSafeInteger(v))) return null;
+  let take, mc;
+  if (Number.isSafeInteger(+v)) {                      // exact as a number: plain arithmetic is much faster
+    let n = +v; if (n < 0) return null;
+    mc = n % 8; n = (n - mc) / 8;
+    take = k => { const d = 2 ** k, r = n % d; n = (n - r) / d; return r; };
+  } else {
+    let n; try { n = BigInt(v); } catch (e) { return null; }
+    mc = Number(n & 7n); n >>= 3n;
+    take = k => { const r = Number(n & ((1n << BigInt(k)) - 1n)); n >>= BigInt(k); return r; };
+  }
+  const b = 7 - mc;
+  const zb = take(b), zs = take(7), yb = take(b), ys = take(6), xb = take(b), xs = take(7), n2 = take(11 + 3 * mc);
+  return { mc, xs, ys, zs, xb, yb, zb, n2 };
+}
+/** Fields that compare each Market ID with the others: they need all stations at once, unlike derive(). */
+function allocationFields(A) {
+  const L = A.filter(s => s.id).sort((a, b) => a.id - b.id), first = new Map(), count = new Map();
+  for (const s of L) { if (!first.has(s.sy)) first.set(s.sy, s.id); count.set(s.sy, (count.get(s.sy) || 0) + 1); }
+  L.forEach((s, i) => {
+    s.m['d.market_rank'] = i;
+    if (i) s.m['d.market_gap'] = s.id - L[i - 1].id; else delete s.m['d.market_gap'];
+    s.m['d.market_offset_in_system'] = s.id - first.get(s.sy);
+    s.m['d.stations_in_system'] = count.get(s.sy);
+  });
+}
+
+/* ===== 71-filters.js ===== */
+/* 71-filters.js: Which stations are shown: filtering, checkbox lists and Market ID bands. */
+const on = { al: new Set(), ty: new Set() };   // allegiances and station types switched on
+let FL = [];       // active metadata filters
+let BS = null;     // sorted Market IDs, cached for the band list
+function update(refit){
+ N=Math.max(1,Math.min(7,+$('dg').value||4));M=10**N;
+ const lo=+$('lo').value||0,hi=$('hi').value===''?Infinity:+$('hi').value,ml=+$('ml').value||0,mh=$('mh').value===''?Infinity:+$('mh').value,mm=+$('mm').value||0,mr=+$('mr').value||0;
+ F=S.filter(s=>{if(!on.al.has(s.al)||!on.ty.has(s.ty))return 0;s.v=s.id%M;return s.v>=lo&&s.v<=hi&&s.id>=ml&&s.id<=mh&&(!mm||s.v%mm===mr)&&FL.every(f=>ok(s,f))});
+ NV=NM.filter(s=>on.al.has(s.al)&&on.ty.has(s.ty)&&FL.every(f=>ok(s,f)));if(refit)fit();draw();prof();showSel()}
+const ok=(s,f)=>{if(f.t==='mask')return((s.id&f.mask)>>>0)===f.val;const v=s.m[f.k];if(f.t==='cat')return f.set.has(String(v));if(f.t==='txt')return!f.q||String(v).toLowerCase().includes(f.q);const n=f.t==='dt'?dv(v):+v;return!isNaN(n)&&n>=f.lo&&n<=f.hi};
+function chips(el,vals,set){el.innerHTML='';set.clear();const bx=[],bar=document.createElement('div'),mk=(t,v)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{bx.forEach(([i,x])=>{i.checked=v;v?set.add(x):set.delete(x)});update()};return b};bar.append(mk('all',true),' ',mk('none',false));el.append(bar);vals.forEach(v=>{set.add(v);const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=true;i.onchange=()=>{i.checked?set.add(v):set.delete(v);update()};bx.push([i,v]);l.append(i,' '+v);el.append(l)})}
+function bands(){const el=$('bd');el.length=1;if(!S.length)return;
+ if(!BS||BS.n!==S.length){plotVars();BS={n:S.length,a:Float64Array.from(S,s=>s.id).sort()}}
+ const a=BS.a,occ=b=>{let n=0,l=-1;for(let i=0;i<a.length;i++){const k=Math.floor(a[i]/b);if(k!==l){n++;l=k}}return n};
+ let B=+$('bg').value;if(!(B>0)){B=1;search:for(let e=0;e<=13;e++)for(const m of[1,2,5]){B=m*10**e;if(occ(B)<=40)break search}}
+ $('bg').placeholder='auto: '+B;const n=occ(B);
+ if(n>5000){el.add(new Option(`Band size ${B} gives ${n} bands – increase it`,''));return}
+ const f=v=>v.toLocaleString('en-US');let l=-1,c=0;const push=k=>{if(k!==-1)el.add(new Option(`${f(k*B)}–${f((k+1)*B-1)} (${c})`,k*B+','+((k+1)*B-1)))};
+ for(let i=0;i<a.length;i++){const k=Math.floor(a[i]/B);if(k!==l){push(l);l=k;c=0}c++}push(l)}
+/** Create the filter row for field k and register it. Does not refilter. */
+function buildFilter(k) {
+  const t = FD[k], f = { k, t, lo: -Infinity, hi: Infinity, q: '' }, d = document.createElement('div'), x = document.createElement('button');
+  d.className = 'm'; x.textContent = '\u2715'; x.onclick = () => { FL = FL.filter(q => q !== f); d.remove(); update(); }; d.append(k + ' ', x);
+  f.row = d;
+  if (t === 'cat') { f.set = new Set(); const c = document.createElement('div'); c.className = 'ch'; chips(c, [...new Set(S.map(s => String(s.m[k])))].sort(), f.set); d.append(c); }
+  else {
+    const mk = w => {
+      const i = document.createElement('input'); i.type = t === 'dt' ? 'date' : t === 'num' ? 'number' : 'text'; i.placeholder = t === 'txt' ? 'contains' : w === 'lo' ? 'from' : 'to';
+      i.oninput = () => { const v = i.value; if (t === 'txt') f.q = v.toLowerCase(); else f[w] = v === '' ? (w === 'lo' ? -Infinity : Infinity) : (t === 'dt' ? dv(v) + (w === 'hi' ? 864e5 - 1 : 0) : +v); update(); };
+      return i;
+    };
+    d.append(document.createElement('br'), mk('lo'), ' ', t === 'txt' ? '' : mk('hi'));
+  }
+  FL.push(f); $('fl').append(d);
+  return f;
+}
+function addFieldFilter(e) { const k = e.target.value; e.target.value = ''; if (!k) return; buildFilter(k); update(); }
+
+/* ===== 72-view3d.js ===== */
+/* 72-view3d.js: The 3D view: camera, projection, drawing, grids and pivot. */
+const Y = { a: 0, b: -Math.PI / 2, sc: 1, fs: 1, cx: 0, cy: 0, cz: 0 };   // camera: yaw, pitch, scale, fit scale, pivot
+let GI = null;      // galaxy image, if one is loaded
+let dr = null;      // pointer drag in progress
+let rq = 0, PP = null;   // redraw scheduled / projected-position cache
+const PL = { on: false, z: 1, F: null };   // polar view state
+function cam(){const W=c3.width,H=c3.height,ca=Math.cos(Y.a),sa=Math.sin(Y.a),cb=Math.cos(Y.b),sb=Math.sin(Y.b);return{W,H,ca,sa,cb,sb,pr:(x,y,z)=>{const X=x-Y.cx,Z=z-Y.cz,x1=X*ca+Z*sa,z1=Z*ca-X*sa,y1=y-Y.cy;return[W/2+x1*Y.sc,H/2-(y1*cb-z1*sb)*Y.sc]}}}
+function fit(){if(!F.length)return;const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const s of F){const p=[s.x,s.y,s.z];for(let i=0;i<3;i++){a[i]=Math.min(a[i],p[i]);b[i]=Math.max(b[i],p[i])}}Y.cx=(a[0]+b[0])/2;Y.cy=(a[1]+b[1])/2;Y.cz=(a[2]+b[2])/2;const dd=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1;Y.fs=Y.sc=Math.min(c3.width,c3.height)/dd*.95;const m=dd/10,e=10**Math.floor(Math.log10(m)),f=m/e;$('gr').value=(f<1.5?1:f<3.5?2:f<7.5?5:10)*e;Y.g=[Y.cx,Y.cy,Y.cz]}
+function drawNow(){const{W,H,ca,sa,cb,sb,pr}=cam(),x=c3.getContext('2d'),fg=cs('--fg');x.setTransform(1,0,0,1,0,0);x.fillStyle=cs('--cv');x.fillRect(0,0,W,H);x.font=12*DPR+'px system-ui';
+ if(!F.length){x.fillStyle=fg;x.fillText(S.length?'No stations match the filters.':'Load a station dump to begin.',16*DPR,24*DPR);return}
+ if(GI&&$('gs').checked){const[x0,x1,z0,z1]=$('ge').value.split(',').map(Number),A=pr(x0,0,z1),B=pr(x1,0,z1),C=pr(x0,0,z0),iw=GI.width,ih=GI.height;x.save();x.globalAlpha=.55;x.setTransform((B[0]-A[0])/iw,(B[1]-A[1])/iw,(C[0]-A[0])/ih,(C[1]-A[1])/ih,A[0],A[1]);x.drawImage(GI,0,0);x.restore()}
+ const L=$('ly').value,cf=$('cf').value,lut=LUT(cf&&/cat|txt/.test(FD[cf])?'cyc':$('cm').value),CI=cidx();let lab=CI.lab;grid(x,cam());
+ if(L==='pt'){const P=proj(cam());x.drawImage(raster(c3,P.sx,P.sy,CI.a,+$('ps').value*DPR,LUTN(cf&&/cat|txt/.test(FD[cf])?'cyc':$('cm').value)),0,0)}
+ else{const b=+$('bs').value||500,mn=+$('mn').value||1,B=new Map();
+  {const P=proj(cam());for(let i=0;i<F.length;i++){const s=F[i],ix=Math.floor((P.sx[i]-W/2)/Y.sc/b),iy=Math.floor((H/2-P.sy[i])/Y.sc/b),q=ix*1048576+iy;let e=B.get(q);if(!e)B.set(q,e={ix,iy,n:0,a:0,s2:0});e.n++;e.a+=s.v;e.s2+=s.v*s.v}}
+  const E=[...B.values()].filter(e=>e.n>=mn||L==='dn');let lo=1e18,hi=-1e18;E.forEach(e=>{const m=e.a/e.n;e.t=L==='mean'?m:L==='sd'?Math.sqrt(Math.max(0,e.s2/e.n-m*m)):e.n;lo=Math.min(lo,e.t);hi=Math.max(hi,e.t)});
+  E.forEach(e=>{x.fillStyle=lut[Math.round((e.t-lo)/(hi-lo||1)*255)];x.fillRect(W/2+e.ix*b*Y.sc,H/2-(e.iy+1)*b*Y.sc,b*Y.sc+1,b*Y.sc+1)});
+  lab=[(L==='mean'?'mean ID ':L==='sd'?'ID spread ':'stations ')+lo.toFixed(0),hi.toFixed(0)]}
+ x.fillStyle=fg;[['Sol',0,0,0],['Sgr A*',25.2,-20.9,25899.97]].forEach(([n,a,b,c])=>{const p=pr(a,b,c);x.fillText('◎ '+n,p[0]-5*DPR,p[1]+4*DPR)});
+ const o=[48*DPR,H-48*DPR];[['X',1,0,0],['Y',0,1,0],['Z',0,0,1]].forEach(([n,a,b,c])=>{const z1=c*ca-a*sa,e=[o[0]+(a*ca+c*sa)*32*DPR,o[1]-(b*cb-z1*sb)*32*DPR];x.strokeStyle=fg;x.beginPath();x.moveTo(o[0],o[1]);x.lineTo(e[0],e[1]);x.stroke();x.fillText(n,e[0]+3*DPR,e[1])});
+ if($('sn').checked)for(const s of NV){const p=pr(s.x,s.y,s.z);x.fillStyle='#fff';x.strokeStyle='#222';x.lineWidth=DPR;x.fillRect(p[0]-3*DPR,p[1]-3*DPR,6*DPR,6*DPR);x.strokeRect(p[0]-3*DPR,p[1]-3*DPR,6*DPR,6*DPR)}
+rings3d(x,cam());secGrid(x,cam());
+ const gw=140*DPR,gx=W-gw-12*DPR,gy=H-20*DPR;lut.forEach((c,i)=>{x.fillStyle=c;x.fillRect(gx+i*gw/256,gy,gw/256+1,8*DPR)});x.fillStyle=fg;x.textAlign='right';x.fillText(lab[0],gx+gw/2,gy-3*DPR);x.fillText(lab[1],gx+gw,gy-3*DPR);x.textAlign='left'}
+function rs(){for(const c of[c3,...pc.map(p=>p.c)]){c.width=Math.round(c.clientWidth*DPR);c.height=Math.round(c.clientHeight*DPR)}}
+function draw(){if(!rq){rq=1;requestAnimationFrame(()=>{rq=0;drawNow();if(PL.on)polar()})}}
+function proj(c){const n=F.length;if(!PP||PP.F!==F){const x=new Float64Array(n),y=new Float64Array(n),z=new Float64Array(n);for(let i=0;i<n;i++){x[i]=F[i].x;y[i]=F[i].y;z[i]=F[i].z}PP={F,x,y,z,sx:new Float32Array(n),sy:new Float32Array(n)}}
+ const{W,H,ca,sa,cb,sb}=c,sc=Y.sc,P=PP;for(let i=0;i<n;i++){const X=P.x[i]-Y.cx,Z=P.z[i]-Y.cz,x1=X*ca+Z*sa,z1=Z*ca-X*sa,y1=P.y[i]-Y.cy;P.sx[i]=W/2+x1*sc;P.sy[i]=H/2-(y1*cb-z1*sb)*sc}return P}
+function grid(x,c){const G=+$('gr').value;if(!(G>0)||G*Y.sc<6)return;const{W,H,ca,sa,cb,sb,pr}=c,d=[Math.abs(sa*cb),Math.abs(sb),Math.abs(ca*cb)],R=Math.hypot(W,H)/2/Y.sc*1.2,C=[Y.cx,Y.cy,Y.cz];
+ x.lineWidth=1;x.strokeStyle=cs('--mut');
+ [[0,[1,2]],[1,[0,2]],[2,[0,1]]].forEach(([n,[p,q]])=>{const al=.4*d[n];if(al<.03)return;const pt=(a,b)=>{const v=[0,0,0];v[n]=(Y.g||C)[n];v[p]=a;v[q]=b;return pr(v[0],v[1],v[2])};x.globalAlpha=al;x.beginPath();
+  for(let i=Math.floor((C[p]-R)/G);i<=Math.ceil((C[p]+R)/G);i++){const a=pt(i*G,C[q]-R),b=pt(i*G,C[q]+R);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}
+  for(let i=Math.floor((C[q]-R)/G);i<=Math.ceil((C[q]+R)/G);i++){const a=pt(C[p]-R,i*G),b=pt(C[p]+R,i*G);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke()});
+ x.globalAlpha=1;x.fillStyle=cs('--mut');x.fillText(`grid ${G} ly`,12*DPR,18*DPR)}
+function rings3d(x,c){if(!SEL)return;x.globalAlpha=1;for(const i of selIdx()){const p=c.pr(F[i].x,F[i].y,F[i].z);ring(x,p[0],p[1])}if($('sn').checked)for(const s of NV)if(isSel(s)){const p=c.pr(s.x,s.y,s.z);ring(x,p[0],p[1])}}
+function anchor(){const c=cam(),P=proj(c),{W,H,ca,sa,cb,sb}=c;let s=0,n=0;for(let i=0;i<F.length;i++){const u=P.sx[i],v=P.sy[i];if(u<0||u>W||v<0||v>H)continue;s+=(P.y[i]-Y.cy)*sb+((P.z[i]-Y.cz)*ca-(P.x[i]-Y.cx)*sa)*cb;n++}
+ if(!n)return;const d=s/n;Y.cx+=-sa*cb*d;Y.cy+=sb*d;Y.cz+=ca*cb*d}
+function secGrid(x,c){if(!$('sg')||!$('sg').checked||1280*Y.sc<8)return;const R=Math.hypot(c.W,c.H)/2/Y.sc*1.2,y=Y.g?Y.g[1]:Y.cy,ln=(a,b)=>{x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])};x.strokeStyle='#e8590c';x.globalAlpha=.6;x.lineWidth=1;x.beginPath();
+ for(let i=Math.floor((Y.cx-R-SO[0])/1280);i<=Math.ceil((Y.cx+R-SO[0])/1280);i++){const X=SO[0]+i*1280;ln(c.pr(X,y,Y.cz-R),c.pr(X,y,Y.cz+R))}
+ for(let i=Math.floor((Y.cz-R-SO[2])/1280);i<=Math.ceil((Y.cz+R-SO[2])/1280);i++){const Z=SO[2]+i*1280;ln(c.pr(Y.cx-R,y,Z),c.pr(Y.cx+R,y,Z))}x.stroke();x.globalAlpha=1}
+function dragView(e){if(!dr)return tip(e);const dx=e.clientX-dr[0],dy=e.clientY-dr[1];dr[0]=e.clientX;dr[1]=e.clientY;
+ if(dr[2]){const{ca,sa,cb,sb}=cam(),k=DPR/Y.sc;Y.cx+=-ca*dx*k+sa*sb*dy*k;Y.cy+=cb*dy*k;Y.cz+=-sa*dx*k-ca*sb*dy*k}else{Y.a+=dx*.008;Y.b=Math.max(-Math.PI/2,Math.min(Math.PI/2,Y.b+dy*.008))}draw()}
+
+/* ===== 73-selection.js ===== */
+/* 73-selection.js: Hover, click, selection rings, the balloon and the details box. */
+let SEL = null, SX = null;   // current selection and its cached indices
+let BL = [], SL = [];        // stations listed in the balloon / details box
+function selIdx(){if(!SEL)return[];if(SX&&SX.F===F&&SX.s===SEL)return SX.a;const a=[];for(let i=0;i<F.length;i++)if(isSel(F[i]))a.push(i);SX={F,s:SEL,a};return a}
+function ring(x,px,py){for(const[w,c]of[[4,'#fff'],[2,'#e00000']]){x.lineWidth=w*DPR;x.strokeStyle=c;x.beginPath();x.arc(px,py,7*DPR,0,6.2832);x.stroke()}}
+function setSel(n){SEL=n;$('sel').textContent=n?`Selected: ${n.k?n.nm+' in '+n.sy:n.sy+' (all its stations)'} (Esc clears)`:'';draw();ringPlots();showSel()}
+const desc=s=>`${s.nm} (${s.sy}) · ${s.id?'ID '+String(s.v).padStart(N,'0')+' · market '+s.id:'no Market ID'} · ${s.al}`;
+function balloon(e,L){if(!L.length){bl.style.display='none';return}const m=new Map();L.forEach(s=>{const a=m.get(s.sy)||[];a.push(s);m.set(s.sy,a)});
+ const rows=[...m].slice(0,25).map(([n,a])=>`<b data-s=${encodeURIComponent(n).replace(/'/g,'%27')} style='cursor:pointer;text-decoration:underline'>${hx(n)}</b>: `+a.map(s=>`<i data-k=${encodeURIComponent(skey(s)).replace(/'/g,'%27')} style='cursor:pointer'>${hx(s.nm)}</i> (${s.id?'ID '+String(s.v).padStart(N,'0'):'no Market ID'})`).join(', ')).join('<br>');
+ BL=L;bl.innerHTML=`${L.length} stations in ${m.size} systems (click a system or a station to select it)<br>${rows}${m.size>25?`<br>…and ${m.size-25} more systems`:''}`;bl.style.display='block';
+ bl.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-bl.offsetWidth-8))+'px';bl.style.top=Math.max(4,Math.min(e.clientY+12,innerHeight-bl.offsetHeight-8))+'px'}
+function pick(e){const r=c3.getBoundingClientRect(),px=(e.clientX-r.left)*DPR,py=(e.clientY-r.top)*DPR,c=cam(),{pr,W,H}=c,b=+$('bs').value||500,ix=Math.floor((px-W/2)/Y.sc/b),iy=Math.floor((H/2-py)/Y.sc/b),pt=$('ly').value==='pt',P=proj(c),h=[];
+ const test=(s,u,v)=>{const d=Math.hypot(u-px,v-py);if(pt?d<8*DPR:Math.floor((u-W/2)/Y.sc/b)===ix&&Math.floor((H/2-v)/Y.sc/b)===iy)h.push([d,s])};
+ for(let i=0;i<F.length;i++)test(F[i],P.sx[i],P.sy[i]);if($('sn').checked)for(const s of NV){const p=pr(s.x,s.y,s.z);test(s,p[0],p[1])}
+ h.sort((a,b)=>a[0]-b[0]);const L=h.map(q=>q[1]);setSel(L.length?selOf(L[0]):null);balloon(e,L)}
+function near(c,e,r){const q=c.getBoundingClientRect(),px=(e.clientX-q.left)*DPR,py=(e.clientY-q.top)*DPR,h=c.hit,o=[];if(h)for(let i=0;i<F.length;i++){const d=Math.hypot(h.sx(h.X[i])-px,h.sy(yv(F[i],c._ym))-py);if(d<r*DPR)o.push([d,F[i]])}o.sort((a,b)=>a[0]-b[0]);return o.map(q=>q[1])}
+function tip(e){const r=c3.getBoundingClientRect(),px=(e.clientX-r.left)*DPR,py=(e.clientY-r.top)*DPR,c=cam(),P=proj(c);let best=null,bd=(12*DPR)**2;
+ for(let i=0;i<F.length;i++){const dx=P.sx[i]-px,dy=P.sy[i]-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=F[i]}}
+ if($('sn').checked)for(const s of NV){const p=c.pr(s.x,s.y,s.z),dx=p[0]-px,dy=p[1]-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=s}}
+ const cf=$('cf').value;$('rd').textContent=best?desc(best)+(cf?` · ${cf}=${best.m[cf]}`:'')+` · x=${best.x.toFixed(0)} y=${best.y.toFixed(0)} z=${best.z.toFixed(0)}`:'Drag: rotate · Shift/right-drag: pan · wheel: zoom · click: select · double-click: reset view'}
+const skey=s=>s.id||s.sy+'|'+s.nm,selOf=s=>({k:skey(s),sy:s.sy,nm:s.nm}),isSel=s=>SEL&&(SEL.k?skey(s)===SEL.k:s.sy===SEL.sy);
+const enc=k=>encodeURIComponent(k).replace(/'/g,'%27'),row=(k,v)=>`<tr><td>${hx(k)}</td><td>${hx(v)}</td></tr>`,tbl=o=>'<table>'+Object.keys(o).sort().map(k=>row(k,o[k])).join('')+'</table>';
+function stHTML(s,open){const m=s.m||{},sk=Object.keys(m).filter(k=>k.startsWith('sys.')),tk=Object.keys(m).filter(k=>!k.startsWith('sys.')),pk=ks=>Object.fromEntries(ks.map(k=>[k,m[k]]));
+ const id=[['Station',s.nm],['System',s.sy],['Allegiance',s.al],['Type',s.ty],['Market ID',s.id||'(none)'],['FSP ID ('+N+' digits)',s.id?String(s.id%M).padStart(N,'0'):'—'],['FSP at 3 / 4 / 5 digits',s.id?[3,4,5].map(n=>String(s.id%10**n).padStart(n,'0')).join(' / '):'—'],['Position x, y, z (ly)',[s.x,s.y,s.z].map(v=>+(+v).toFixed(2)).join(', ')],['Distance from Sol (ly)',Math.hypot(s.x,s.y,s.z).toFixed(1)]].map(([k,v])=>row(k,v)).join('');
+ return `<details${open?' open':''}><summary><b>${hx(s.nm)}</b> · ${s.id?'market '+s.id:'no Market ID'}</summary><table>${id}</table><details><summary>Station fields (${tk.length})</summary>${tbl(pk(tk))}</details><details><summary>System fields (${sk.length})</summary>${tbl(pk(sk))}</details></details>`}
+function showSel(){const b=$('sdb');if(!SEL){SL=[];b.innerHTML="<span class=m>Nothing selected. Click a point in any display and its full metadata appears here.</span>";return}
+ const sys=S.concat(NM).filter(s=>s.sy===SEL.sy);SL=sys;if(!sys.length){b.innerHTML='<span class=m>The selection is not in the loaded data.</span>';return}
+ const sel=SEL.k?sys.find(s=>skey(s)===SEL.k):null;
+ if(SEL.k&&sel){const o=sys.filter(s=>s!==sel);b.innerHTML=`<div>Station in <b>${hx(SEL.sy)}</b></div>`+stHTML(sel,true)+(o.length?`<details><summary>Other stations in this system (${o.length})</summary>${o.map(s=>`<div><i data-k=${enc(skey(s))}>${hx(s.nm)}</i> · ${s.id?'market '+s.id:'no Market ID'}</div>`).join('')}</details>`:'')}
+ else b.innerHTML=`<div>System <b>${hx(SEL.sy)}</b> · ${sys.length} station${sys.length>1?'s':''}</div>`+sys.map((s,i)=>stHTML(s,i===0)).join('')}
+function balloonClick(e){const t=e.target.closest('b[data-s]'),u=e.target.closest('i[data-k]');if(t)setSel({k:null,sy:decodeURIComponent(t.dataset.s),nm:null});else if(u){const s=BL.find(q=>String(skey(q))===decodeURIComponent(u.dataset.k));if(s)setSel(selOf(s))}}
+function detailsClick(e){const u=e.target.closest('i[data-k]');if(u){const s=SL.find(q=>String(skey(q))===decodeURIComponent(u.dataset.k));if(s)setSel(selOf(s))}}
+async function copySelection(){const l=SEL?(SEL.k?SL.filter(s=>skey(s)===SEL.k):SL):[];if(!l.length)return;const t=JSON.stringify(l.map(({k,v,...r})=>r),null,1);
+ try{await navigator.clipboard.writeText(t);$('sc').textContent='Copied'}catch(e){$('sdb').insertAdjacentHTML('afterbegin',`<textarea readonly rows=6>${hx(t)}</textarea>`)}setTimeout(()=>$('sc').textContent='Copy JSON',1500)}
+
+/* ===== 74-plots.js ===== */
+/* 74-plots.js: The three lower plots and their statistics. */
+const YRM = {};      // cache of y ranges per variable
+let PT = 0;          // timer for the delayed plot refresh
+const pv=(s,k)=>k==='x'?s.x:k==='y'?s.y:k==='z'?s.z:k==='r'?Math.hypot(s.x,s.y,s.z):k==='rc'?Math.hypot(s.x-25.2,s.y+20.9,s.z-25900):k==='az'?Math.atan2(s.x,s.z)*180/Math.PI:k==='fsp'?s.v:k.startsWith('m:')?mv(s,k.slice(2)):s.id;
+const pear=(A,B)=>{const n=A.length,ma=A.reduce((a,b)=>a+b,0)/n,mb=B.reduce((a,b)=>a+b,0)/n;let p=0,q=0,r=0;for(let i=0;i<n;i++){const da=A[i]-ma,db=B[i]-mb;p+=da*db;q+=da*da;r+=db*db}return p/Math.sqrt(q*r)};
+function ringPlots(){const a=selIdx();pc.forEach(({c})=>{const x=c.getContext('2d');if(!c._snap||!c.hit)return;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(c._snap,0,0);for(const i of a){const px=c.hit.sx(c.hit.X[i]),py=c.hit.sy(yv(F[i],c._ym));if(isFinite(px)&&isFinite(py))ring(x,px,py)}})}
+function pdata(){const CI=cidx(),mode=/cat|txt/.test(FD[$('cf').value])?'cyc':$('cm').value,z=Math.max(1,+$('ps').value*DPR*2/3);
+ pc.forEach(({s:sel,c})=>{const W=c.width,H=c.height,k=sel.value;c._d=null;c.hit=null;if(!F.length||!W||!H)return;
+  const X=F.map(s=>pv(s,k));let lo=1e18,hi=-1e18;X.forEach(a=>{if(isFinite(a)){lo=Math.min(lo,a);hi=Math.max(hi,a)}});if(lo>hi){lo=0;hi=1}
+  const ym=c._ym,[Y0,Y1]=yr(ym),p=Math.max(34,6.5*Math.max(fv(ym,Y0).length,fv(ym,Y1).length)+8)*DPR,w=W-p-8*DPR,h=H-26*DPR,sx=a=>p+(a-lo)/(hi-lo||1)*w,sy=a=>6*DPR+h-(a-Y0)/(Y1-Y0||1)*h,n=F.length,A=new Float32Array(n),B=new Float32Array(n);
+  for(let i=0;i<n;i++){A[i]=sx(X[i]);B[i]=sy(yv(F[i],ym))}
+  const NB=40,sm=Array(NB).fill(0),cn=Array(NB).fill(0);X.forEach((a,i)=>{if(!isFinite(a))return;const b=Math.min(NB-1,(a-lo)/(hi-lo||1)*NB|0);const yy=yv(F[i],ym);if(isFinite(yy)){sm[b]+=yy;cn[b]++}});
+  const img=document.createElement('canvas');img.width=W;img.height=H;img.getContext('2d').drawImage($('pk').value==='one'?raster(c,A,B,new Uint8Array(n),z,[hexRGB(cs('--ac'))],.7):raster(c,A,B,CI.a,z,LUTN(mode),.7),0,0);
+  c._d={lo,hi,p,w,h,sx,sy,sm,cn,img,k,Y0,Y1,ym};c.hit={X,sx,sy}})}
+function pcomp(){pc.forEach(({c})=>{const W=c.width,H=c.height,x=c.getContext('2d'),d=c._d,fg=cs('--fg');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=cs('--cv');x.fillRect(0,0,W,H);if(!d){c._snap=null;return}
+  const{lo,hi,p,w,h,sx,sy,sm,cn,img,k,Y0,Y1,ym}=d,G=+$('gr').value;
+  if($('lg').checked&&G>0&&['x','y','z','r','rc'].includes(k)&&G/(hi-lo||1)*w>=6){x.globalAlpha=.3;x.strokeStyle=cs('--mut');x.lineWidth=1;x.beginPath();for(let v=Math.ceil(lo/G)*G;v<=hi;v+=G){x.moveTo(sx(v),6*DPR);x.lineTo(sx(v),6*DPR+h)}for(let i=1;i<10;i++){x.moveTo(p,sy(Y0+i*(Y1-Y0)/10));x.lineTo(p+w,sy(Y0+i*(Y1-Y0)/10))}x.stroke();x.globalAlpha=1}
+  x.drawImage(img,0,0);
+  if($('le').checked){x.strokeStyle=cs('--mut');x.lineWidth=1;x.setLineDash([4,4]);x.beginPath();x.moveTo(p,sy((Y0+Y1)/2));x.lineTo(p+w,sy((Y0+Y1)/2));x.stroke();x.setLineDash([])}
+  if($('lm').checked){x.strokeStyle='#e8590c';x.lineWidth=2*DPR;x.beginPath();let st=0;sm.forEach((q,b)=>{if(cn[b]<3)return;const px=sx(lo+(b+.5)/sm.length*(hi-lo)),py=sy(q/cn[b]);st?x.lineTo(px,py):x.moveTo(px,py);st=1});x.stroke();x.lineWidth=1}
+  x.fillStyle=fg;x.font=11*DPR+'px system-ui';x.fillText(fv(k,lo),p,H-6*DPR);x.textAlign='right';x.fillText(fv(k,hi),p+w,H-6*DPR);x.fillText(fv(ym,Y0),p-4*DPR,sy(Y0));x.fillText(fv(ym,Y1),p-4*DPR,sy(Y1)+10*DPR);x.textAlign='left';
+  const s=c._sn||(c._sn=document.createElement('canvas'));s.width=W;s.height=H;s.getContext('2d').drawImage(c,0,0);c._snap=s});ringPlots()}
+const yk=()=>$('yk').value,yv=(s,m=yk())=>pv(s,m),idName=()=>yk()==='fsp'?'FSP ID':'Market ID',fy=v=>Math.round(v).toLocaleString('en-US');
+function prof(){relabel();pdata();pcomp();stats()}
+function yr(m=yk()){if(m==='fsp')return[0,M];const c=YRM[m];if(c&&c.F===F)return c.r;let lo=1e18,hi=-1e18;for(const s of F){const v=pv(s,m);if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v}}if(lo>hi){lo=0;hi=1}return(YRM[m]={F,r:[lo,hi]}).r}
+function stats(){if(!F.length){$('st').textContent='';return}const out=[],nmOf=m=>{const o=[...pc[0].ys.options].find(q=>q.value===m);return o?o.textContent:m},f2=v=>Math.abs(v)>=1000?fy(v):+v.toFixed(2);
+ for(const m of new Set(pc.map(o=>o.c._ym))){const Yv=F.map(s=>yv(s,m)).filter(v=>isFinite(v)),[a,b]=yr(m),o=Array(20).fill(0);if(!Yv.length)continue;Yv.forEach(v=>o[Math.min(19,Math.max(0,(v-a)/(b-a||1)*20|0))]++);const e=Yv.length/20,chi=o.reduce((s,v)=>s+(v-e)**2/e,0),ys=F.map(s=>yv(s,m));
+  out.push(`${nmOf(m)}: mean ${f2(Yv.reduce((s,v)=>s+v,0)/Yv.length)} (range midpoint ${f2((a+b)/2)})  chi²(19)=${chi.toFixed(1)}  Pearson r with `+['x','y','z','r','rc','az'].map(q=>q+' '+pear(F.map(s=>pv(s,q)),ys).toFixed(3)).join('  '))}
+ $('st').textContent=`n=${F.length}\n`+out.join('\n')+'\nOrange line: mean y per slice of x; dashed: midpoint of the y range.'}
+
+/* ===== 75-polar.js ===== */
+/* 75-polar.js: The polar view. */
+function polarOn(v){PL.on=v;$('cp').style.display=v?'block':'none';$('pq').style.display=v?'block':'none';pbt.textContent=v?'Back to 3D':'Polar view';if(v)for(const[id,k,t,d]of[['pa','@b','bearing from centre','@b'],['pr','@d','distance from centre','mk']]){const e=$(id),cur=e.value||d;e.length=0;e.add(new Option(t,k));[...pc[0].ys.options].forEach(o=>e.add(new Option(o.textContent,o.value)));e.value=cur}draw()}
+const pctr=()=>({x:+$('pcx').value||0,y:+$('pcy').value||0,z:+$('pcz').value||0}),paxes=()=>{const p=$('pp').value;return[p==='zy'?'z':'x',p==='xz'?'z':'y']};
+function polar(){const cp=$('cp'),DW=Math.round(cp.clientWidth*DPR),DH=Math.round(cp.clientHeight*DPR);if(!DW||!DH)return;if(cp.width!==DW||cp.height!==DH){cp.width=DW;cp.height=DH}
+ const x=cp.getContext('2d'),W=cp.width,H=cp.height,fg=cs('--fg'),n=F.length;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=cs('--cv');x.fillRect(0,0,W,H);x.font=12*DPR+'px system-ui';x.fillStyle=fg;
+ if(!n){x.fillText('No stations to show.',16*DPR,24*DPR);return}
+ const C=pctr(),[A,B]=paxes(),ak=$('pa').value,rk=$('pr').value,T=2*Math.PI,ang=new Float64Array(n),rad=new Float64Array(n);let alo=1e18,ahi=-1e18,lo=1e18,hi=-1e18;
+ for(let i=0;i<n;i++){const s=F[i],du=s[A]-C[A],dv=s[B]-C[B],a=ak==='@b'?Math.atan2(du,dv):pv(s,ak),r=rk==='@d'?Math.hypot(du,dv):pv(s,rk);ang[i]=a;rad[i]=r;if(a<alo)alo=a;if(a>ahi)ahi=a;if(r<lo)lo=r;if(r>hi)hi=r}
+ if(ak==='fsp'){alo=0;ahi=M}if(rk==='fsp'){lo=0;hi=M}if(rk==='@d')lo=0;if(ak!=='@b')for(let i=0;i<n;i++)ang[i]=(ang[i]-alo)/(ahi-alo||1)*T;
+ const R=(Math.min(W,H)/2-24*DPR)*PL.z,h=rk==='@d'?0:.08,rr=v=>R*(h+(1-h)*(v-lo)/(hi-lo||1)),at=(r,t)=>[W/2+r*Math.sin(t),H/2-r*Math.cos(t)];
+ x.strokeStyle=cs('--mut');x.lineWidth=1;x.globalAlpha=.35;for(let k=1;k<=4;k++){x.beginPath();x.arc(W/2,H/2,R*(h+(1-h)*k/4),0,T);x.stroke()}for(let d=0;d<12;d++){const p=at(R,d*T/12);x.beginPath();x.moveTo(W/2,H/2);x.lineTo(p[0],p[1]);x.stroke()}x.globalAlpha=1;
+ const sx=new Float32Array(n),sy=new Float32Array(n);for(let i=0;i<n;i++){const r=rr(rad[i]);sx[i]=W/2+r*Math.sin(ang[i]);sy[i]=H/2-r*Math.cos(ang[i])}
+ const cf=$('cf').value;x.drawImage(raster(cp,sx,sy,cidx().a,Math.max(1,+$('ps').value*DPR*2/3),LUTN(/cat|txt/.test(FD[cf])?'cyc':$('cm').value),.7),0,0);
+ const sm=Array(72).fill(0),cn=Array(72).fill(0);let m=0,sc=0,ss=0,sv=0;for(let i=0;i<n;i++){const v=rad[i],t=ang[i];if(!isFinite(v)||!isFinite(t))continue;const b=Math.floor((t/T+1)%1*72)%72;sm[b]+=v;cn[b]++;m++;sc+=Math.cos(t);ss+=Math.sin(t);sv+=v}
+ let cc=0,cq=0,qq=0,cv=0,qv=0,vv=0;for(let i=0;i<n;i++){const v=rad[i],t=ang[i];if(!isFinite(v)||!isFinite(t))continue;const c=Math.cos(t)-sc/m,q=Math.sin(t)-ss/m,d=v-sv/m;cc+=c*c;cq+=c*q;qq+=q*q;cv+=c*d;qv+=q*d;vv+=d*d}
+ if($('pm').checked){x.strokeStyle='#e8590c';x.lineWidth=2*DPR;x.beginPath();let on=0;for(let b=0;b<=72;b++){const k=b%72;if(cn[k]<5){on=0;continue}const p=at(rr(sm[k]/cn[k]),(k+.5)/72*T);on?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);on=1}x.stroke();x.lineWidth=1}
+ const det=cc*qq-cq*cq,bc=det?(cv*qq-qv*cq)/det:0,bs=det?(qv*cc-cv*cq)/det:0,r2=vv?Math.max(0,(bc*cv+bs*qv)/vv):0;
+ x.fillStyle=fg;x.textAlign='center';const lab=ak==='@b'?['+'+B.toUpperCase(),'+'+A.toUpperCase(),'−'+B.toUpperCase(),'−'+A.toUpperCase()]:[0,1,2,3].map(k=>fv(ak,alo+(ahi-alo)*k/4));lab.forEach((t,k)=>{const p=at(R+14*DPR,k*T/4);x.fillText(t,p[0],p[1]+4*DPR)});x.textAlign='left';
+ for(let k=1;k<=4;k++){const p=at(R*(h+(1-h)*k/4),T/24);x.fillText(fv(rk,lo+(hi-lo)*k/4),p[0]+2*DPR,p[1])}
+ x.fillText(`n=${m}  angular dipole r=${Math.sqrt(r2).toFixed(3)}, radius highest toward ${((Math.atan2(bs,bc)*180/Math.PI+360)%360).toFixed(0)}° (noise about ${(2.5/Math.sqrt(m||1)).toFixed(3)})`,10*DPR,18*DPR);
+ if($('sn').checked&&ak==='@b'&&rk==='@d')for(const s of NV){const p=at(rr(Math.hypot(s[A]-C[A],s[B]-C[B])),Math.atan2(s[A]-C[A],s[B]-C[B]));x.fillStyle='#fff';x.strokeStyle='#222';x.fillRect(p[0]-3*DPR,p[1]-3*DPR,6*DPR,6*DPR);x.strokeRect(p[0]-3*DPR,p[1]-3*DPR,6*DPR,6*DPR)}
+ for(const i of selIdx())ring(x,sx[i],sy[i]);PL.sx=sx;PL.sy=sy;PL.F=F}
+const pnear=(e,r)=>{const q=$('cp').getBoundingClientRect(),px=(e.clientX-q.left)*DPR,py=(e.clientY-q.top)*DPR,o=[];if(PL.F===F)for(let i=0;i<F.length;i++){const d=Math.hypot(PL.sx[i]-px,PL.sy[i]-py);if(d<r*DPR)o.push([d,F[i]])}return o.sort((a,b)=>a[0]-b[0]).map(q=>q[1])};
+function choosePolarCentre(){const v=$('pc0').value;let p=v==='sol'?[0,0,0]:v==='sga'?[25.2,-20.9,25899.97]:v==='view'?[Y.cx,Y.cy,Y.cz]:null;if(v==='sel'&&SEL){const s=S.concat(NM).find(q=>SEL.k?skey(q)===SEL.k:q.sy===SEL.sy);if(s)p=[s.x,s.y,s.z]}if(p)['pcx','pcy','pcz'].forEach((id,i)=>{$(id).value=+p[i].toFixed(2)});draw()}
+function savePolarFields(){if(!S.length)return;const C=pctr(),[A,B]=paxes();for(const s of S.concat(NM)){s.m['d.polar_r']=+Math.hypot(s[A]-C[A],s[B]-C[B]).toFixed(2);s.m['d.polar_angle']=+(Math.atan2(s[A]-C[A],s[B]-C[B])*180/Math.PI).toFixed(3)}refresh()}
+
+/* ===== 76-analysis.js ===== */
+/* 76-analysis.js: Analysis tools: bit fields and the analysis dialog. */
+const OPS={'÷':(a,b)=>a/b,'×':(a,b)=>a*b,'+':(a,b)=>a+b,'−':(a,b)=>a-b,'mod':(a,b)=>((a%b)+b)%b,'atan2°':(a,b)=>Math.atan2(a,b)*180/Math.PI,'hypot':(a,b)=>Math.hypot(a,b),'AND':(a,b)=>Number(BigInt(Math.trunc(a))&BigInt(Math.trunc(b))),'XOR':(a,b)=>Number(BigInt(Math.trunc(a))^BigInt(Math.trunc(b))),'>>':(a,b)=>Math.floor(a/2**b)};
+const DEFS = [];   // derived fields the user created, so a shared view can recreate them
+const defKey = o => JSON.stringify(o);
+function remember(o) { if (!DEFS.some(d => defKey(d) === defKey(o))) DEFS.push(o); }
+function bitField(lo, w) { const name = `d.bits_${lo}_${lo + w - 1}`; CFV = name; remember({ kind: 'bits', lo, w }); addDerived(name, s => s.id ? Math.floor(s.id / 2 ** lo) % 2 ** w : NaN); return 'm:' + name; }
+const show=h=>{ad.innerHTML=h+'<p><button id=adx>Close</button></p>';$('adx').onclick=()=>ad.close();if(!ad.open)ad.showModal()};
+const pairGet = (s, k) => k === 'fsp' ? (s.id ? s.id % M : NaN) : k === 'mk' ? (s.id || NaN) : pv(s, k);
+const keyName = k => String(k).replace(/^m:(d\.)?/, '');
+/** Create the derived field "A op B" (B may be a number). Returns its plot key. */
+function makePairField(a, op, b, n) {
+  const name = `d.${keyName(a)} ${op} ${b === '#' ? n : keyName(b)}`;
+  remember({ kind: 'pair', a, op, b, n: b === '#' ? n : null });
+  addDerived(name, s => { const p = pairGet(s, a), q = b === '#' ? n : pairGet(s, b); return isFinite(p) && isFinite(q) ? OPS[op](p, q) : NaN; });
+  return 'm:' + name;
+}
+function addPairField() { const a = $('da').value, b = $('db').value, op = $('dop').value, n = $('dn').value === '' ? NaN : +$('dn').value; if (!S.length || (b === '#' && isNaN(n))) return; makePairField(a, op, b, n); }
+function applyBitPattern(){const t=$('bp').value.replace(/\s/g,'').toLowerCase();FL=FL.filter(f=>f.t!=='mask');if(/^[01x]{1,32}$/.test(t)){let mask=0,val=0;[...t].reverse().forEach((c,i)=>{if(c!=='x')mask+=2**i;if(c==='1')val+=2**i});FL.push({t:'mask',mask,val})}else if(t)$('bp').value='use only 0, 1, x';update()}
+function bitMap(){if(!F.length)return;let max=0;for(const s of F)max=Math.max(max,s.id);const nb=Math.floor(Math.log2(max))+1,n=F.length,V=[['X',s=>s.x],['Y',s=>s.y],['Z',s=>s.z],['Sol distance',s=>Math.hypot(s.x,s.y,s.z)],['Galactic angle',s=>s.m['d.gal_angle']]];
+ const ones=Array(nb).fill(0),res=V.map(([nm,f])=>{const a=F.map(f),mu=a.reduce((p,q)=>p+q,0)/n,sd=Math.sqrt(a.reduce((p,q)=>p+(q-mu)**2,0)/n)||1,sum=Array(nb).fill(0);ones.fill(0);for(let i=0;i<n;i++){const id=F[i].id;for(let b=0;b<nb;b++)if(Math.floor(id/2**b)%2){sum[b]+=a[i];ones[b]++}}return[nm,sum.map((v,b)=>{const p=ones[b]/n;return p>0&&p<1?(v/ones[b]-mu)/sd*Math.sqrt(p/(1-p)):0})]});
+ const bits=[...Array(nb).keys()].reverse(),cell=(b,v,t)=>`<td data-b=${b} style='background:rgba(${v<0?'40,120,255':'240,90,30'},${Math.min(1,Math.abs(v))})' title='bit ${b}: ${t}'>${t}</td>`;
+ show(`<h3>Market ID bit map (${n} stations)</h3><p class=m>Top row: share of stations with the bit set (color shows bias from 50%). Other rows: correlation r between the bit and position. Noise level is about ±${(3/Math.sqrt(n)).toFixed(3)}; color saturates at |r| = 0.25. Click a cell to color by that bit.</p><table><tr><th>bit</th>${bits.map(b=>`<th>${b}</th>`).join('')}</tr><tr><th>% set</th>${bits.map(b=>cell(b,(ones[b]/n-.5)*2,Math.round(100*ones[b]/n))).join('')}</tr>${res.map(([nm,r])=>`<tr><th>${nm}</th>${bits.map(b=>cell(b,r[b]*4,r[b].toFixed(2).replace('0.','.'))).join('')}</tr>`).join('')}</table>`)}
+function blockTable(){if(!F.length)return;const B=+$('bg').value||+($('bg').placeholder.split(': ')[1])||1e6,G=new Map();for(const s of F){const k=Math.floor(s.id/B);let e=G.get(k);if(!e)G.set(k,e={n:0,sec:new Set(),lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9]});e.n++;e.sec.add(s.m['d.sector']);[s.x,s.y,s.z].forEach((v,i)=>{if(v<e.lo[i])e.lo[i]=v;if(v>e.hi[i])e.hi[i]=v})}
+ const ks=[...G.keys()].sort((a,b)=>a-b),f=v=>Math.round(v).toLocaleString('en-US');
+ show(`<h3>Market ID blocks of ${f(B)}</h3><p class=m>A block confined to few sectors or a narrow range on one axis suggests IDs were allocated spatially. Click a row to filter to that block.${ks.length>1000?` Showing the first 1000 of ${ks.length}; raise Band size to see all.`:''}</p><table><tr><th>block start</th><th>stations</th><th>sectors</th><th>X range</th><th>Y range</th><th>Z range</th></tr>${ks.slice(0,1000).map(k=>{const e=G.get(k);return `<tr data-r=${k*B},${(k+1)*B-1}><td>${f(k*B)}</td><td>${e.n}</td><td>${e.sec.size}</td>${[0,1,2].map(i=>`<td>${f(e.lo[i])} to ${f(e.hi[i])}</td>`).join('')}</tr>`}).join('')}</table>`)}
+function analysisClick(e){const b=e.target.closest('[data-b]'),r=e.target.closest('[data-r]');if(b){ad.close();bitField(+b.dataset.b,1)}else if(r){const[lo,hi]=r.dataset.r.split(',');$('ml').value=lo;$('mh').value=hi;ad.close();update()}}
+
+/* ===== 77-patternscan.js ===== */
+/* 77-patternscan.js: automatic search for relationships between Market ID properties and everything else.
+   Method: inside each block of Market IDs (blocks matter because IDs from different eras differ in
+   everything), every column is cut into up to 16 quantile bins (or its own values if it has 16 or fewer),
+   and each pair (Market ID side x other side) gets a chi-square test of independence with Cramer's V and a
+   rank-style correlation r for direction. Chi-square is turned into a z score (Wilson-Hilferty), and the
+   per-block z scores are combined (Stouffer) into one Z per pair. Stations of one system share their
+   system-level values, so by default one station per system (the lowest Market ID) is used. */
+const PS = { cancel: false, running: false, rows: [] };
+const fN = v => Math.round(v).toLocaleString('en-US');
+function psBandSize() { return +$('bg').value || +($('bg').placeholder.split(': ')[1]) || 1e6; }
+/** Columns derived from the Market ID itself. */
+function psIdColumns(max) {
+  const nb = Math.floor(Math.log2(max)) + 1, cols = [];
+  for (let b = 0; b < nb; b++) cols.push({ name: `Market ID bit ${b}`, kind: 'bit', bit: b, get: s => Math.floor(s.id / 2 ** b) % 2 });
+  cols.push({ name: 'Market ID (position inside the block)', kind: 'mk', get: s => s.id });
+  cols.push({ name: `FSP ID (${N} digits)`, kind: 'fsp', get: s => s.id % M });
+  for (const k of [3, 6, 9, 12]) cols.push({ name: `Market ID mod ${2 ** k}`, kind: 'mod', k, get: s => s.id % 2 ** k });
+  for (const key of ['d.id_trailing_zeros', 'd.id_popcount', 'd.market_offset_in_system', 'd.market_gap']) cols.push({ name: key, kind: 'm', key, get: s => +s.m[key] });
+  return cols;
+}
+/** Position and system columns: coordinates, then derived and metadata numeric/date fields with enough coverage. */
+function psOtherColumns(sample) {
+  const cols = [['X', 'x', s => s.x], ['Y', 'y', s => s.y], ['Z', 'z', s => s.z], ['distance from Sol', 'r', s => Math.hypot(s.x, s.y, s.z)], ['azimuth about Sol', 'az', s => pv(s, 'az')]]
+    .map(([name, key, get]) => ({ name, kind: 'pv', key, get }));
+  const skip = k => /^d\.(market_|id_|bits_)/.test(k) || k === 'market_id' || k === 'marketId' || /^d\..* mod /.test(k) || /^(x|y|z|system_[xyz]|coords\.[xyz])$/.test(k);   // source coordinates duplicate X, Y, Z
+  const cand = Object.keys(FD).filter(k => (FD[k] === 'num' || FD[k] === 'dt') && !skip(k)).map(k => {
+    let ok = 0; for (const s of sample) if (isFinite(mv(s, k))) ok++;
+    return { k, cov: ok / sample.length };
+  }).filter(c => c.cov >= .5).sort((a, b) => (b.k.startsWith('d.') - a.k.startsWith('d.')) || b.cov - a.cov).slice(0, 60);
+  for (const c of cand) cols.push({ name: c.k, kind: 'm', key: c.k, get: s => mv(s, c.k) });
+  return cols;
+}
+/** Quantile bins (or the column's own values if it has 16 or fewer). 255 marks a missing value. */
+function psBin(vals, nbMax) {
+  const n = vals.length, tmp = new Float64Array(n); let valid = 0;
+  for (let i = 0; i < n; i++) { const v = vals[i]; if (v === v && isFinite(v)) tmp[valid++] = v; }
+  if (valid < 50) return null;
+  const srt = tmp.subarray(0, valid).slice().sort();
+  let uniq = 1; for (let i = 1; i < valid; i++) if (srt[i] !== srt[i - 1]) uniq++;
+  if (uniq < 2) return null;
+  const bins = new Uint8Array(n).fill(255);
+  if (uniq <= 16) {
+    const dv = []; for (let i = 0; i < valid; i++) if (i === 0 || srt[i] !== srt[i - 1]) dv.push(srt[i]);
+    const map = new Map(dv.map((v, i) => [v, i]));
+    for (let i = 0; i < n; i++) { const v = vals[i]; if (v === v && isFinite(v)) bins[i] = map.get(v); }
+    return { bins, nb: dv.length };
+  }
+  const T = [...new Set(Array.from({ length: nbMax - 1 }, (_, k) => srt[Math.floor((k + 1) * valid / nbMax)]))];
+  for (let i = 0; i < n; i++) {
+    const v = vals[i]; if (!(v === v && isFinite(v))) continue;
+    let lo = 0, hi = T.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v < T[m]) hi = m; else lo = m + 1; }
+    bins[i] = lo;
+  }
+  return { bins, nb: T.length + 1 };
+}
+const whZ = (chi, df) => ((chi / df) ** (1 / 3) - (1 - 2 / (9 * df))) / Math.sqrt(2 / (9 * df));
+/** Statistics of one pair inside one block, or null if there is too little to test. */
+function psPair(A, B, counts) {
+  const ba = A.nb, bb = B.nb, a = A.bins, b = B.bins, n = a.length; counts.fill(0, 0, ba * bb);
+  let nn = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+  for (let i = 0; i < n; i++) { const x = a[i], y = b[i]; if (x === 255 || y === 255) continue; counts[x * bb + y]++; nn++; sa += x; sb += y; saa += x * x; sbb += y * y; sab += x * y; }
+  if (nn < 50) return null;
+  const row = new Float64Array(ba), col = new Float64Array(bb);
+  for (let i = 0; i < ba; i++) for (let j = 0; j < bb; j++) { const c = counts[i * bb + j]; row[i] += c; col[j] += c; }
+  const nr = row.filter(v => v > 0).length, nc = col.filter(v => v > 0).length;
+  if (nr < 2 || nc < 2 || nn / (nr * nc) < 3) return null;
+  let chi = 0; for (let i = 0; i < ba; i++) if (row[i]) for (let j = 0; j < bb; j++) if (col[j]) { const e = row[i] * col[j] / nn, d = counts[i * bb + j] - e; chi += d * d / e; }
+  const df = (nr - 1) * (nc - 1), den = Math.sqrt((nn * saa - sa * sa) * (nn * sbb - sb * sb));
+  return { z: whZ(chi, df), V: Math.sqrt(chi / (nn * Math.min(nr - 1, nc - 1))), r: den ? (nn * sab - sa * sb) / den : 0, n: nn };
+}
+/** The scan. opt: { mode: 'band'|'all', minN, maxN, onePer }. onTick(text) reports progress. */
+async function patternScan(opt, onTick) {
+  let st = F.filter(s => s.id); if (!st.length) throw new Error('no stations are shown');
+  if (opt.onePer) { st.sort((a, b) => a.id - b.id); const seen = new Set(); st = st.filter(s => seen.has(s.sy) ? false : (seen.add(s.sy), true)); }
+  const Bsz = psBandSize(), groups = new Map();
+  for (const s of st) { const k = opt.mode === 'all' ? 0 : Math.floor(s.id / Bsz); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
+  let blocks = [...groups.entries()].filter(([, a]) => a.length >= opt.minN).sort((a, b) => b[1].length - a[1].length).slice(0, 40).sort((a, b) => a[0] - b[0]);
+  if (!blocks.length) throw new Error(`no block has at least ${opt.minN} stations (try a smaller minimum, a larger Band size, or "one block")`);
+  let max = 0; for (const s of st) if (s.id > max) max = s.id;
+  const idc = psIdColumns(max), oc = psOtherColumns(st.slice(0, 3000));
+  const acc = new Map(), counts = new Int32Array(256); let last = performance.now(), pairs = 0;
+  for (let bi = 0; bi < blocks.length; bi++) {
+    const [k, all] = blocks[bi], stride = Math.ceil(all.length / opt.maxN), s0 = stride > 1 ? all.filter((_, i) => i % stride === 0) : all, n = s0.length, nbMax = Math.max(2, Math.min(16, Math.floor(Math.sqrt(n / 5))));
+    const label = opt.mode === 'all' ? 'all shown' : `${fN(k * Bsz)}\u2013${fN((k + 1) * Bsz - 1)}`;
+    const bin = cols => cols.map(c => { const v = new Float64Array(n); for (let i = 0; i < n; i++) v[i] = c.get(s0[i]); return psBin(v, nbMax); });
+    onTick(`Block ${bi + 1} of ${blocks.length} (${fN(n)} stations): preparing columns\u2026`); await tick();
+    const IB = bin(idc), OB = bin(oc);
+    for (let i = 0; i < idc.length; i++) {
+      if (!IB[i]) continue;
+      for (let j = 0; j < oc.length; j++) {
+        if (!OB[j] || PS.cancel) continue;
+        const r = psPair(IB[i], OB[j], counts); if (!r) continue;
+        const key = i + '|' + j; let e = acc.get(key); if (!e) acc.set(key, e = { i, j, zs: [], Vs: [], rs: [], blk: [] });
+        e.zs.push(r.z); e.Vs.push(r.V); e.rs.push(r.r); e.blk.push([label, k, r.z, r.V]); pairs++;
+      }
+      if (performance.now() - last > 60) { onTick(`Block ${bi + 1} of ${blocks.length} (${fN(n)} stations): ${idc[i].name}\u2026`); await tick(); last = performance.now(); }
+      if (PS.cancel) break;
+    }
+    if (PS.cancel) break;
+  }
+  const med = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  const rows = [...acc.values()].map(e => {
+    const k = e.zs.length, Z = e.zs.reduce((a, b) => a + b, 0) / Math.sqrt(k), pos = e.rs.filter(v => v > 0).length, best = e.blk.reduce((a, b) => b[2] > a[2] ? b : a);
+    return { a: idc[e.i], b: oc[e.j], Z, k, strong: e.zs.filter(z => z > 3).length, V: med(e.Vs), r: med(e.rs), agree: Math.max(pos, k - pos) / k, best };
+  }).sort((a, b) => b.Z - a.Z);
+  return { rows, nPairs: acc.size, blocks: blocks.length, stations: st.length, cancelled: PS.cancel, chance: Math.sqrt(2 * Math.log(Math.max(2, acc.size))) };
+}
+/* ---- dialog ---- */
+/** Best rows first, at most `per` for each Market ID column so one strong signal does not fill the list. */
+function psTop(rows, per, max) { const cnt = new Map(), out = []; for (const r of rows) { const c = cnt.get(r.a.name) || 0; if (c >= per) continue; cnt.set(r.a.name, c + 1); out.push(r); if (out.length >= max) break; } return out; }
+function psRender(res) {
+  const bits = psTop(res.rows.filter(r => r.a.kind === 'bit'), 3, 30), rest = psTop(res.rows.filter(r => r.a.kind !== 'bit'), 3, 30);
+  PS.rows = [...bits, ...rest];
+  const f2 = v => v.toFixed(2).replace(/^0\./, '.').replace(/^-0\./, '-.');
+  const table = (rows, at) => `<table><tr><th>#</th><th>Market ID side</th><th>other field</th><th>Z</th><th>blocks</th><th>V</th><th>r</th><th>best block</th></tr>${rows.map((r, i) => `<tr data-i=${at + i}><td>${i + 1}</td><td style='text-align:left'>${hx(r.a.name)}</td><td style='text-align:left'>${hx(r.b.name)}</td><td>${r.Z.toFixed(1)}</td><td>${r.strong}/${r.k}</td><td>${f2(r.V)}</td><td>${f2(r.r)}${r.agree < .75 && r.k > 1 ? '*' : ''}</td><td style='text-align:left'><a data-blk='${hx(r.best[1])}'>${hx(r.best[0])}</a></td></tr>`).join('')}</table>`;
+  $('psres').innerHTML = `<p class=m>${res.cancelled ? 'Cancelled. ' : ''}${fN(res.nPairs)} pairs tested over ${res.blocks} block${res.blocks > 1 ? 's' : ''} (${fN(res.stations)} stations). <b>Chance level</b>: with this many pairs, noise alone usually gives a largest Z of about ${res.chance.toFixed(1)}; look for values well above it. <b>V</b> is the effect size (0 = none, 1 = perfect), <b>r</b> the direction when the relation is monotonic (* = the sign differs between blocks), <b>blocks</b> how many blocks show it (z &gt; 3). Click a row to plot it, or the block range to filter to that block. At most three rows are shown for each Market ID column.</p>
+  <h4>Single bits</h4>${bits.length ? table(bits, 0) : '<p class=m>none</p>'}<h4>Other Market ID properties (low digits, mod 2^k, offset inside the system, …)</h4>${rest.length ? table(rest, bits.length) : '<p class=m>none</p>'}`;
+}
+async function psRun() {
+  if (PS.running) return;
+  if (!F.length) { $('psstat').textContent = 'Load data first.'; return; }
+  PS.running = true; PS.cancel = false; $('psrun').disabled = true; $('psres').innerHTML = '';
+  const t0 = performance.now(), opt = { mode: $('psmode').value, minN: Math.max(50, +$('psmin').value || 300), maxN: Math.max(1000, +$('psmax').value || 60000), onePer: $('psone').checked };
+  try { const res = await patternScan(opt, t => { $('psstat').textContent = t; }); psRender(res); $('psstat').textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; }
+  catch (e) { $('psstat').textContent = 'Scan failed: ' + e.message; }
+  PS.running = false; $('psrun').disabled = false;
+}
+/** Plot a result: the other field on x, the Market ID property on y. */
+function psPlot(r) {
+  const c = r.a, idKey = c.kind === 'bit' ? bitField(c.bit, 1) : c.kind === 'mk' ? 'mk' : c.kind === 'fsp' ? 'fsp' : c.kind === 'mod' ? makePairField('mk', 'mod', '#', 2 ** c.k) : 'm:' + c.key;
+  const o = r.b, xKey = o.kind === 'pv' ? o.key : 'm:' + o.key;
+  pc[0].s.value = xKey; pc[0].ys.value = idKey; prof();
+}
+function psClick(e) {
+  const blk = e.target.closest('[data-blk]'), row = e.target.closest('tr[data-i]');
+  if (blk) { const k = +blk.dataset.blk, B = psBandSize(); if ($('psmode').value === 'band') { $('ml').value = k * B; $('mh').value = (k + 1) * B - 1; update(); $('psstat').textContent = 'Filtered to that block.'; } return; }
+  if (row) { psPlot(PS.rows[+row.dataset.i]); $('psstat').textContent = 'Plotted in the first lower plot.'; }
+}
+
+/* ===== 78-share.js ===== */
+/* 78-share.js: view codes. A code captures the settings and view (not the data) as a short text string,
+   "fsp1." + base64url(deflate(JSON)), so findings can be exchanged by pasting a code or opening a link
+   ending in #v=<code>. Applying a code works with whatever data is loaded; whatever cannot be applied
+   yet (no data, missing field) is listed, and the rest waits for the next load. */
+const VC_TEXT = ['dg', 'lo', 'hi', 'ml', 'mh', 'mm', 'mr', 'bg', 'bs', 'mn', 'ps', 'gr', 'ge', 'pcx', 'pcy', 'pcz', 'blo', 'bw', 'bp', 'alx'];
+const VC_SEL = ['ly', 'cm', 'pk', 'pp', 'pc0'];                          // options exist from the start
+const VC_DYN = ['cf', 'px0', 'px1', 'px2', 'py0', 'py1', 'py2', 'yk', 'pa', 'pr'];   // options depend on the loaded data
+const VC_CHK = ['sn', 'sg', 'gs', 'lm', 'le', 'lg', 'pm'];
+let PENDING_VIEW = null;
+/* ---- encoding ---- */
+const b64u = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function encodeView(v) {
+  const json = JSON.stringify(v);
+  if (typeof CompressionStream !== 'undefined') return 'fsp1.' + b64u(new Uint8Array(await squeeze(new Blob([json]), 'deflate-raw')));
+  return 'fsp0.' + b64u(new TextEncoder().encode(json));
+}
+/** Accepts a bare code, a link containing #v=code, or a code wrapped over several lines. */
+async function decodeView(text) {
+  const m = String(text).replace(/\s+/g, '').match(/fsp([01])\.([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error('no view code found');
+  const raw = unb64u(m[2]);
+  const json = m[1] === '1' ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(raw);
+  const v = JSON.parse(json);
+  if (!v || v.v !== 1) throw new Error('unsupported view version');
+  return v;
+}
+/* ---- capture ---- */
+const num = x => +(+x).toPrecision(7);
+function captureView(note) {
+  const c = {};
+  for (const id of VC_TEXT.concat(VC_SEL, VC_DYN)) c[id] = $(id).value;
+  for (const id of VC_CHK) c[id] = $(id).checked ? 1 : 0;
+  const unticked = box => [...box.querySelectorAll('label')].filter(l => !l.querySelector('input').checked).map(l => l.textContent.trim());
+  const srcs = new Set(); for (const s of S) { if (srcs.size > 8) break; for (const x of String(s.m.source || '').split(' + ')) if (x) srcs.add(x); }
+  return {
+    v: 1, note: note || '', created: new Date().toISOString(),
+    meta: { n: S.length + NM.length, src: [...srcs].slice(0, 8) },
+    c,
+    ex: { al: unticked($('ca')), ty: unticked($('ct')) },
+    fl: FL.filter(f => f.t !== 'mask').map(f => f.t === 'cat' ? { k: f.k, t: f.t, ex: unticked(f.row) } : { k: f.k, t: f.t, v: [...f.row.querySelectorAll('input')].map(i => i.value) }),
+    def: DEFS.slice(),
+    cam: { a: num(Y.a), b: num(Y.b), sc: num(Y.sc), cx: num(Y.cx), cy: num(Y.cy), cz: num(Y.cz), g: Y.g ? Y.g.map(num) : null },
+    pl: { on: PL.on, z: num(PL.z) },
+    sel: SEL ? { k: SEL.k, sy: SEL.sy, nm: SEL.nm } : null,
+    gc: GC ? ['g0', 'g1', 'g2'].map(i => $(i).value) : null,
+  };
+}
+/* ---- apply ---- */
+function setControl(id, val, notes) {
+  const e = $(id); if (!e || val === undefined) return false;
+  if (e.type === 'checkbox') { e.checked = !!val; return true; }
+  if (e.tagName === 'SELECT') { if ([...e.options].some(o => o.value === val)) { e.value = val; return true; } notes.push(`${id}: "${val}" is not available with the data loaded here`); return false; }
+  e.value = val; return true;
+}
+function applyStatic(v, notes) {
+  for (const id of VC_TEXT.concat(VC_SEL)) setControl(id, v.c[id], notes);
+  for (const id of VC_CHK) setControl(id, v.c[id], notes);
+  if (v.gc) { v.gc.forEach((x, i) => { $('g' + i).value = x; }); GC = true; gcus(); }
+  Object.assign(Y, v.cam); Y.g = v.cam.g;
+  PL.z = v.pl.z;
+}
+async function applyData(v, notes) {
+  for (const d of v.def || []) {                                   // derived fields first: lists and filters may refer to them
+    const name = d.kind === 'bits' ? `d.bits_${d.lo}_${d.lo + d.w - 1}` : null;
+    if (d.kind === 'bits') { if (!S[0] || S[0].m[name] === undefined) bitField(d.lo, d.w); }
+    else if (d.kind === 'pair') makePairField(d.a, d.op, d.b, d.n);
+    await tick();
+  }
+  for (const id of VC_DYN) setControl(id, v.c[id], notes);
+  const wasOn = PL.on; polarOn(true); setControl('pa', v.c.pa, notes); setControl('pr', v.c.pr, notes); if (!v.pl.on) polarOn(false); else if (!wasOn) polarOn(true);
+  // allegiance and type lists: switch off what the sender had off
+  for (const [box, set, list] of [[$('ca'), on.al, v.ex.al], [$('ct'), on.ty, v.ex.ty]])
+    box.querySelectorAll('label').forEach(l => { const i = l.querySelector('input'), val = l.textContent.trim(); if (list.includes(val)) { i.checked = false; set.delete(val); } });
+  // metadata filters: replace the current ones
+  for (const f of FL.slice()) f.row && f.row.remove(); FL = FL.filter(f => f.t === 'mask');
+  for (const s of v.fl || []) {
+    if (!FD[s.k] || FD[s.k] !== s.t) { notes.push(`filter on "${s.k}" skipped: that field is not in the data loaded here`); continue; }
+    const f = buildFilter(s.k);
+    if (s.t === 'cat') f.row.querySelectorAll('label').forEach(l => { const i = l.querySelector('input'), val = l.textContent.trim(); if (s.ex.includes(val)) { i.checked = false; f.set.delete(val); } });
+    else f.row.querySelectorAll('input').forEach((i, n) => { i.value = s.v[n] || ''; i.oninput(); });
+  }
+  if (v.c.alx) applyAliases();
+  applyBitPattern();
+  bands(); update();
+  if (v.sel && S.concat(NM).some(s => v.sel.k ? skey(s) === v.sel.k : s.sy === v.sel.sy)) setSel(v.sel); else if (v.sel) notes.push('the selected station is not in the data loaded here');
+  polarOn(PL.on);
+}
+/** Apply a decoded view now, or keep it for the next data load if nothing is loaded yet. */
+async function applyView(v) {
+  const notes = [];
+  applyStatic(v, notes);
+  const haveData = S.length + NM.length > 0;
+  if (haveData) { PENDING_VIEW = null; await applyData(v, notes); }
+  else { PENDING_VIEW = v; notes.push('No data is loaded yet: the filters, plots and selection will apply when you load the data.'); }
+  draw(); prof(); pcomp();
+  const mine = S.length + NM.length;
+  if (haveData && v.meta && v.meta.n && Math.abs(v.meta.n - mine) > 0)
+    notes.push(`The sender had ${v.meta.n.toLocaleString('en-US')} stations loaded${v.meta.src.length ? ' (from ' + v.meta.src.join(', ') + ')' : ''}; you have ${mine.toLocaleString('en-US')}. Results may differ.`);
+  return notes;
+}
+async function applyCode(text) {
+  const out = $('shm');
+  try {
+    const v = await decodeView(text), notes = await applyView(v);
+    out.innerHTML = `<b>View applied.</b>${v.note ? ' Note from the sender: <i>' + hx(v.note) + '</i>' : ''}` + (notes.length ? '<ul>' + notes.map(n => `<li>${hx(n)}</li>`).join('') + '</ul>' : '');
+    return true;
+  } catch (e) { out.textContent = 'Could not apply that code: ' + e.message; return false; }
+}
+/* ---- dialog ---- */
+let shTimer = 0;
+async function refreshCode() {
+  const code = await encodeView(captureView($('shn').value.trim()));
+  $('shc').value = code; $('shs').textContent = `${code.length} characters`;
+}
+const viewLink = () => location.origin + location.pathname + '#v=' + $('shc').value;
+async function copyText(t, label) {
+  try { await navigator.clipboard.writeText(t); $('shs').textContent = label + ' copied'; }
+  catch (e) { $('shc').select(); $('shs').textContent = 'Press Ctrl+C to copy the selected text'; }
+}
+async function openShare() { $('shd').showModal(); $('shm').textContent = ''; await refreshCode(); }
+
+/* ===== 80-wiring.js ===== */
+/* 80-wiring.js: finds the elements defined in template.html and binds events to the module functions.
+   No markup is created here. Order matters only where a later binding replaces an earlier one. */
+const c3 = $('c3'), tb = $('tb'), g3 = $('g3'), dc = $('dc'), sv = $('sv'), bl = $('bl'), hb = $('hb'),
+  dlg = $('help'), ad = $('ad'), pbt = $('pbt'), mlb = $('mlb'), svf = $('svf');
+/** The three lower plots: x selector, y selector and canvas. */
+const pc = [0, 1, 2].map(i => ({ s: $('px' + i), ys: $('py' + i), c: $('pcv' + i) }));
+pc.forEach(o => Object.defineProperty(o.c, '_ym', { get: () => o.ys.value }));
+
+/* ---- filter and display controls ---- */
+const DISPLAY_ONLY = ['bs', 'mn', 'ps', 'ly', 'cm', 'cf'];   // these redraw without re-filtering
+document.querySelectorAll('aside input:not(#fi):not(#la),aside select').forEach(el => {
+  if (el.type === 'checkbox') return;
+  const disp = DISPLAY_ONLY.includes(el.id);
+  el.addEventListener('input', () => disp
+    ? (draw(), ['cm', 'cf'].includes(el.id) && prof(), el.id === 'ps' && (clearTimeout(PT), PT = setTimeout(prof, 300)))
+    : update());
+});
+$('ff').onchange = addFieldFilter;
+$('bd').onchange = e => { const [lo, hi] = (e.target.value || ',').split(','); $('ml').value = lo || ''; $('mh').value = hi || ''; update(); };
+$('bg').oninput = bands;
+$('sn').onchange = draw;
+$('sg').onchange = draw;
+$('cf').addEventListener('change', () => { CFV = $('cf').value; });
+
+/* ---- 3D view ---- */
+c3.onpointerdown = e => { const pan = e.shiftKey || e.button > 0; if (!pan) anchor(); dr = [e.clientX, e.clientY, pan, e.clientX, e.clientY]; c3.setPointerCapture(e.pointerId); c3.style.cursor = 'grabbing'; };
+c3.onpointerup = e => { const click = dr && Math.hypot(e.clientX - dr[3], e.clientY - dr[4]) < 4; dr = null; c3.style.cursor = 'grab'; if (click) pick(e); draw(); };
+c3.onpointermove = dragView;
+c3.oncontextmenu = e => e.preventDefault();
+c3.addEventListener('wheel', e => { e.preventDefault(); Y.sc = Math.max(1e-5, Math.min(1e4, Y.sc * Math.exp(-e.deltaY * .0012))); draw(); }, { passive: false });
+c3.ondblclick = $('rv').onclick = $('fb').onclick = () => { fit(); draw(); };
+tb.querySelectorAll('button[data-v]').forEach(b => {
+  b.onclick = () => { anchor(); [Y.a, Y.b] = b.dataset.v.split(',').map(Number); draw(); };
+  b.addEventListener('click', () => polarOn(false));
+});
+$('gi').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => { GI = i; draw(); }; i.src = r.result; }; r.readAsDataURL(f); };
+$('ge').oninput = $('gs').onchange = draw;
+$('gr').oninput = () => { draw(); pcomp(); };
+addEventListener('resize', () => { rs(); fit(); draw(); prof(); });
+new ResizeObserver(() => { rs(); draw(); prof(); }).observe(c3);
+new ResizeObserver(() => { rs(); draw(); prof(); }).observe(g3);
+
+/* ---- lower plots ---- */
+pc.forEach(o => { o.s.oninput = prof; o.ys.oninput = prof; o.c.onpointermove = e => { const L = near(o.c, e, 6); if (L.length) $('rd').textContent = desc(L[0]) + (L.length > 1 ? ` (+${L.length - 1} overlapping)` : ''); }; o.c.onclick = e => { const L = near(o.c, e, 8); setSel(L.length ? selOf(L[0]) : null); balloon(e, L); }; });
+$('yk').onchange = () => { pc.forEach(o => { o.ys.value = $('yk').value; }); prof(); };
+['lm', 'le', 'lg'].forEach(i => $(i).onchange = pcomp);
+$('pk').onchange = prof;
+
+/* ---- colours ---- */
+['g0', 'g1', 'g2'].forEach(i => { $(i).oninput = () => { GC = true; gcus(); draw(); clearTimeout(PT); PT = setTimeout(prof, 250); }; });
+$('gz').onclick = () => { GC = false; try { localStorage.removeItem('fspGrad'); } catch (e) { /* storage unavailable */ } gdef(); draw(); prof(); };
+{ let saved = null; try { saved = JSON.parse(localStorage.getItem('fspGrad')); } catch (e) { /* storage unavailable */ }
+  if (saved && saved.length === 3) { GC = true; ['g0', 'g1', 'g2'].forEach((i, n) => { $(i).value = saved[n]; }); gcus(); } else gdef(); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!GC) gdef(); draw(); prof(); });
+
+/* ---- selection ---- */
+bl.onclick = balloonClick;
+$('sdb').onclick = detailsClick;
+$('sc').onclick = copySelection;
+addEventListener('keydown', e => { if (e.key === 'Escape') { bl.style.display = 'none'; setSel(null); } });
+
+/* ---- help ---- */
+dlg.querySelector('button').onclick = () => dlg.close();
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+hb.onclick = () => { dlg.showModal(); dlg.scrollTop = 0; };
+
+/* ---- analysis tools ---- */
+$('an').ontoggle = () => { for (const id of ['da', 'db']) { const e = $(id), cur = e.value; e.length = 0; if (id === 'db') e.add(new Option('number \u2192', '#')); [...pc[0].s.options].forEach(o => e.add(new Option(o.textContent, o.value))); if (cur) e.value = cur; } };
+$('dadd').onclick = addPairField;
+$('badd').onclick = () => { if (S.length) bitField(Math.max(0, +$('blo').value || 0), Math.max(1, +$('bw').value || 1)); };
+$('bp').onchange = applyBitPattern;
+$('bmap').onclick = bitMap;
+$('btab').onclick = blockTable;
+ad.onclick = analysisClick;
+$('ala').onclick = applyAliases;
+
+/* ---- polar view ---- */
+pbt.onclick = () => polarOn(!PL.on);
+$('pc0').onchange = choosePolarCentre;
+['pcx', 'pcy', 'pcz'].forEach(id => { $(id).oninput = () => { $('pc0').value = 'c'; draw(); }; });
+['pp', 'pa', 'pr', 'pm'].forEach(id => { $(id).onchange = () => { PL.z = 1; draw(); }; });
+$('pst').onclick = savePolarFields;
+$('cp').onpointermove = e => { const L = pnear(e, 6); if (L.length) $('rd').textContent = desc(L[0]) + (L.length > 1 ? ` (+${L.length - 1} overlapping)` : ''); };
+$('cp').onclick = e => { const L = pnear(e, 8); setSel(L.length ? selOf(L[0]) : null); balloon(e, L); };
+$('cp').addEventListener('wheel', e => { e.preventDefault(); PL.z = Math.max(.2, Math.min(200, PL.z * Math.exp(-e.deltaY * .0012))); draw(); }, { passive: false });
+$('cp').ondblclick = () => { PL.z = 1; draw(); };
+
+/* ---- pattern scan ---- */
+$('psb').onclick = () => { $('psd').showModal(); };
+$('psclose').onclick = () => { PS.cancel = true; $('psd').close(); };
+$('psrun').onclick = psRun;
+$('pscan').onclick = () => { PS.cancel = true; };
+$('psres').onclick = psClick;
+
+/* ---- sharing ---- */
+$('shb').onclick = openShare;
+$('shx').onclick = () => $('shd').close();
+$('shn').oninput = () => { clearTimeout(shTimer); shTimer = setTimeout(refreshCode, 300); };
+$('shcc').onclick = () => copyText($('shc').value, 'Code');
+$('shcl').onclick = () => copyText(viewLink(), 'Link');
+$('shap').onclick = () => applyCode($('sha').value);
+const hashView = () => { if (location.hash.startsWith('#v=')) applyCode(location.hash.slice(3)); };
+addEventListener('hashchange', hashView);
+
+/* ---- first paint ---- */
+rs(); draw(); prof(); showSel();
+hashView();
+
+/* ===== 90-load-ui.js ===== */
+/* 90-load-ui.js: the Load / Save buttons, progress display and merge log.
+   Runs after the interface exists (80-legacy.js builds the DOM this wires into). */
+const LD = { active: false, cancel: false, stage: '', file: '', pct: null, kept: 0, dot: 0 };
+const keptCount = () => S.length + NM.length + pend.length;
+function renderProgress() {
+  const p = LD.pct == null ? '' : `<span class=nm>${Math.round(LD.pct)}</span>% \u00b7 `;
+  $('ms').innerHTML = `<span class=fn>${hx(LD.stage)}${LD.file ? ' ' + hx(LD.file) : ''}</span><span class=ln>${p}<span class=nm>${LD.kept}</span> stations<span class=dt>${'.'.repeat(LD.dot + 1)}</span></span>`;
+}
+/* The dots keep moving while the work runs, so a long step never looks hung. */
+setInterval(() => { if (LD.active) { LD.dot = (LD.dot + 1) % 4; renderProgress(); } }, 300);
+async function setStage(t, file) { LD.stage = t; LD.file = file || ''; LD.pct = null; LD.kept = keptCount(); renderProgress(); await tick(); }
+/** Everything that has to be recomputed once data has changed. */
+async function afterLoad() {
+  await setStage('Calculating derived fields');
+  const A = S.concat(NM);
+  for (let i = 0; i < A.length; i += 20000) { derive(A.slice(i, i + 20000)); await tick(); }
+  allocationFields(A); await tick();
+  await setStage('Indexing fields');
+  scan(); defCf(); bands(); aliasLabels();
+  await setStage('Building lists');
+  chips($('ca'), [...new Set(A.map(s => s.al))].sort(), on.al);
+  chips($('ct'), [...new Set(A.map(s => s.ty))].sort(), on.ty);
+  await setStage('Drawing');
+  update(1);
+  if (PENDING_VIEW) { await setStage('Applying shared view'); await applyView(PENDING_VIEW); }
+}
+async function runLoad() {
+  const files = [...$('fi').files];
+  if (!files.length) { $('ms').textContent = 'Choose one or more files first, then click Load.'; return; }
+  LA = $('la').value.trim().toLowerCase();
+  LD.active = true; LD.cancel = false; $('lb').textContent = 'Cancel'; sv.disabled = true;
+  const notes = []; let failed = null;
+  const P = { get cancel() { return LD.cancel; }, tick(src, count) { LD.pct = src.total ? Math.min(100, src.read / src.total * 100) : null; LD.kept = keptCount(); renderProgress(); } };
+  for (const f of files) {
+    const key = f.name + '|' + f.size + '|' + f.lastModified;
+    if (LOADED.has(key)) { notes.push(`skipped ${f.name} (already loaded this session)`); continue; }
+    SRC = f.name; LD.stage = 'Reading'; LD.file = f.name; LD.pct = 0; LD.kept = keptCount(); renderProgress();
+    try {
+      const r = await parseFile(f, P);
+      if (!LD.cancel) LOADED.add(key);
+      if (r.bad) notes.push(`${r.bad} unreadable record${r.bad > 1 ? 's' : ''} in ${f.name} skipped`);
+    } catch (err) { failed = `${f.name}: ${err.message}`; break; }
+    if (LD.cancel) break;
+    await setStage('Matching coordinates', f.name); resolve();
+  }
+  resolve();
+  await afterLoad();
+  const placed = S.length + NM.length;
+  let msg = `${S.length} stations located (+${NM.length} without a Market ID)${dupNote()}`;
+  if (pend.length) msg += `; ${pend.length} still lack coordinates (load a systems file with coordinates, e.g. EDSM systemsPopulated.json, to place them)`;
+  if (!placed && !pend.length && !failed) msg = 'No stations found in the chosen file(s) with the current allegiance filter.';
+  if (notes.length) msg += '; ' + notes.join('; ');
+  if (LD.cancel) msg = 'Cancelled; kept what was read so far. ' + msg;
+  if (failed) msg = `Error in ${failed}. Kept what was read so far. ` + msg;
+  $('ms').textContent = msg;
+  mergeButton();
+  LD.active = false; $('lb').textContent = 'Load'; sv.disabled = false;
+}
+$('lb').onclick = () => { if (LD.active) { LD.cancel = true; $('lb').textContent = 'Cancelling\u2026'; } else runLoad(); };
+/* ---- merge details ---- */
+function mergeButton() { mlb.style.display = MLOG.length ? '' : 'none'; }
+mlb.onclick = () => {
+  const f = v => v ? v : '\u2014', row = e => `<tr><td style='text-align:left'>${hx(e.kind)}</td><td style='text-align:left'>${hx(e.sy)}</td><td style='text-align:left'>${hx(e.nm)}</td><td>${f(e.eid)}</td><td>${hx(e.esrc)}</td><td>${f(e.rid)}</td><td>${hx(e.rsrc)}</td></tr>`;
+  show(`<h3>Merge details</h3><p class=m>${DUP.id} merged by Market ID, ${DUP.name} by system and name (${DUP.up} of them gained a Market ID), ${DUP.same} same-file name coincidences kept separate, ${DUP.conf} allegiance/type disagreements. The first record keeps its fields; the other adds what it lacks.${MLOG.length >= 500 ? ' Showing the first 500 decisions.' : ''}</p><table><tr><th>decision</th><th>system</th><th>station</th><th>kept ID</th><th>kept from</th><th>other ID</th><th>other from</th></tr>${MLOG.map(row).join('')}</table>`);
+};
+/* ---- save ---- */
+async function saveDataset() {
+  if (LD.active) return;
+  const say = t => $('ms').textContent = t, n = keptCount();
+  if (!n) { say('Nothing to save yet.'); return; }
+  say('Preparing ' + n.toLocaleString('en-US') + ' stations\u2026'); await tick();
+  const parts = datasetParts(), plain = new Blob(parts), mode = svf.value;
+  let blob = plain, name = 'fsp_dataset.json';
+  if (mode !== 'plain') { say('Compressing\u2026'); await tick(); blob = await zipOf(parts, 'fsp_dataset.json'); name = 'fsp_dataset.zip'; }
+  const mb = b => (b.size / 1048576).toFixed(1) + ' MB';
+  const sizes = mode === 'plain' ? mb(blob) : `${mb(blob)}, from ${mb(plain)}`;
+  try {
+    const d = window.claude && claude.use ? await claude.use('downloads').catch(() => null) : null;   // used only where plain downloads are blocked
+    if (d) await d.save({ filename: name, data: blob });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
+    say(`Saved ${name} (${sizes}). Reload it with the file picker.`);
+  } catch (e) { say('Save not completed: ' + (e.code || e.message)); }
+}
+sv.onclick = saveDataset;
+sv.title = 'Save the loaded stations so you can reload them without re-parsing the big dumps.';
+/* ---- optional built-in galaxy map (see build.js and assets/README) ---- */
+if (typeof BUILTIN_GALAXY !== 'undefined') {
+  const img = new Image();
+  img.onload = () => { GI = img; draw(); };
+  img.src = BUILTIN_GALAXY.src;
+  if (BUILTIN_GALAXY.extents) $('ge').value = BUILTIN_GALAXY.extents.join(',');
+}
+</script></body></html>

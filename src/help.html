@@ -1,0 +1,74 @@
+<h2 style="margin-top:0">Help</h2>
+<p class="m">Load a station dump: Spansh <code>https://downloads.spansh.co.uk/galaxy_stations.json.gz</code>, or EDSM <code>stations.json(.gz)</code> then <code>systemsPopulated.json(.gz)</code> (for coordinates), or a CSV with market_id, name, type, allegiance, system_name, x, y, z. Files are read locally; nothing is uploaded.</p>
+<h3>Getting data in</h3>
+<ul>
+<li>
+<b>Keep allegiance containing</b>: optional text filter applied while loading (e.g. federation, empire, alliance, independent). Blank keeps every station; large dumps then need much more memory.</li>
+<li>
+<b>Load</b> parses the chosen files; .json, .json.gz, .zip and .csv are recognised by their content. A percentage and moving dots show progress, and <b>Cancel</b> keeps what has been read. For EDSM, load stations.json first, then systemsPopulated.json, which supplies coordinates and system fields (sys.*). A file already loaded in this session is skipped.</li>
+<li>
+<b>Save dataset</b> writes every loaded station, including ones still waiting for coordinates, so you can load that later instead of the big dumps. <b>compressed</b> (default) saves a .zip; <b>plain JSON</b> saves an uncompressed .json. Either loads with the file picker, as does a .json.gz.</li>
+<li>
+<b>Stations without a Market ID</b> have no FSP ID. They are kept and drawn as white squares in the 3D view (checkbox above it), follow the allegiance, type and metadata filters, and can be selected. They are not part of the lower plots or statistics.</li>
+<li>
+<b>Loading more than one source</b> (e.g. Spansh and EDSM, in any order): stations are merged, not overwritten. They match by Market ID. A station without one matches another by system and station name only across different files, and gains the Market ID if the other file has it; two same-named stations inside one file are kept apart. <b>Merge details</b> (beside Save) lists every such decision. The file loaded first supplies the name, allegiance, type and position; the other adds every field the first lacks, and an allegiance or type disagreement is kept in alt_allegiance / alt_type. The <b>source</b> field records where each station came from, so you can filter on it to see stations only one source has. The status line reports how many duplicates were merged. Caveats: the two sources name their fields differently, so a filter or color on a field leaves out stations that lack it; the dumps may be from different dates; and EDSM stations.json still needs systemsPopulated.json (or another record with coordinates) for positions.</li>
+</ul>
+<h3>Filters (left panel)</h3>
+<ul>
+<li>
+<b>FSP Digits</b>: the FSP ID is the last N digits of the Market ID (FSP ID = Market ID mod 10^N). <b>FSP ID range</b> and <b>FSP ID remainder</b> (FSP ID mod m = r, m = 0 is off) filter on it.</li>
+<li>
+<b>Market ID band</b>: round-numbered blocks of Market IDs that contain stations (count in brackets); choosing one fills <b>Market ID range</b>. <b>Band size</b> sets the block size; blank picks the smallest 1, 2 or 5 × 10^k giving at most 40 bands.</li>
+<li>
+<b>Allegiance</b> and <b>Station type</b>: tick what to include (all / none at the top of each list).</li>
+<li>
+<b>Metadata filters</b>: filter on any field in the data (text, numbers or dates), e.g. id (EDSM station ID, a rough age proxy), sys.date, sys.id64.</li>
+</ul>
+<h3>3D view</h3>
+<ul>
+<li>Drag rotates around the centre of what is currently in view; Shift- or right-drag pans; the wheel zooms about the view centre; double-click or <b>Fit</b> re-fits. The buttons snap to X–Z (top, core up), X–Y or Z–Y. Sol and Sgr A* are marked.</li>
+<li>
+<b>Layer</b>: Points, or per-cell Mean ID, ID spread or Density, using <b>Bin size</b> (light-years, in the current projection) and <b>Min per bin</b>.</li>
+<li>
+<b>Color / Color by</b>: gradient or cyclic hue; Color by defaults to Market ID and can be FSP ID or any metadata field. The gradient stretches across the stations currently shown. <b>Point size</b> also scales the lower plots.</li>
+<li>
+<b>Grid</b>: reference grid spacing in light-years (0 = off); Fit picks one from the data size. <b>Galaxy image</b>: load your own top-down map and the x0,x1,z0,z1 range it covers (defaults are a guess).</li>
+</ul>
+<h3>Lower plots</h3>
+<ul>
+<li>Each plot has an <b>x</b> and a <b>y</b> variable chosen from the same list: position (X, Y, Z), distances from Sol or Sgr A*, azimuth, Market ID, FSP ID, and any numeric or date metadata field. <b>All plots y</b> sets the y variable of all three at once.</li>
+<li>Under the plots: toggles for the orange mean line (mean y in 40 slices of x), the dashed uniform expectation and the grid; <b>Plot color</b> uses the 3D colors or one color so density shows. The statistics line gives n, the mean, a uniformity chi-square and correlations for each y ID in use.</li>
+</ul>
+<h3>Selecting</h3>
+<ul>
+<li>Click a station in any display: it is ringed in red in every display and its full metadata appears in <b>Selection details</b> (left panel, collapsible per station, with Copy JSON). Esc or a click on empty space clears it.</li>
+<li>The click balloon lists the stations underneath; a station name selects that station, a system name selects all of its stations.</li>
+</ul>
+<p class="m">
+<b>Gradient</b> (under the lower plots): three swatches set the low, middle and high colors of the Gradient mode through your system color picker; Reset restores a color-blind-friendly blue-to-yellow default that has no near-black end and adapts to the light or dark theme. Your colors are remembered where the browser allows it.</p>
+<h3>Analysis tools (left panel)</h3>
+<ul>
+<li>
+<b>From the system address (id64)</b>: d.mass_code (0 = a … 7 = h), d.boxel_x/y/z (the boxel’s position inside its sector) and d.system_n2 (the system’s sequence number in that boxel).</li>
+<li>
+<b>Allocation fields</b> compare Market IDs across all loaded stations: d.market_rank (ID order; useful as an axis or color when eras sit billions apart), d.market_gap (step from the previous ID), d.market_offset_in_system (ID minus the lowest ID in the same system) and d.stations_in_system. Gaps and offsets describe only what is loaded, so filtering at load time changes them.</li>
+<li>
+<b>Derived fields</b>: fields starting with d. are calculated when data loads (galactic radius and angle about Sgr A*, elevation from Sol, coordinate ratios, sector position and distance to a sector face, Market ID trailing zeros and set-bit count). Build more from any two variables. They work in plots, Color by and filters.</li>
+<li>
+<b>Bits</b>: extract a Market ID bit field, filter on a 0/1/x pattern, or open the Bit map. The <b>Block table</b> shows the spatial extent of each Market ID block.</li>
+<li>
+<b>Aliases</b>: fields with the same meaning are combined under one name, listed as name = other names.</li>
+</ul>
+<h3>Pattern scan and sharing</h3>
+<ul>
+<li>
+<b>Pattern scan\u2026</b> (Analysis tools) tests every pairing of a Market ID property (each bit, the ID itself, its low digits, its offset inside the system) with position, sector, system-address parts and numeric metadata. It works inside each Market ID block, then combines the evidence into one score Z per pair, shown with the chance level for that many pairs. Stations currently shown are used (filters apply), one per system by default. Click a row to plot the pair; click the block range to filter to it. A high Z is a lead to check on a plot, not proof.</li>
+<li>
+<b>Share view</b> gives a code or a link for the current view: filters, plot and 3D settings, derived fields, gradient and selection. It does not contain data. Paste a code or open a link on a page that has the same data loaded and it applies; if no data is loaded yet it waits for the next load. Anything that cannot be applied, such as a field the other data lacks, is listed. A short note can travel with the code.</li>
+</ul>
+<h3>Polar view</h3>
+<ul>
+<li>Choose a centre (Sol, Sgr A*, the 3D view centre, the selected station or your own x, y, z) and a plane. Angle is the bearing from that centre (or any variable); radius is the distance from it (or any variable). 0° is up and angles run clockwise.</li>
+<li>The orange curve is the mean radius in 5° wedges. The dipole figure says how strongly the radius variable varies with angle and toward which bearing it is highest. The wheel zooms, double-click resets. <b>Save as fields</b> stores d.polar_r and d.polar_angle for the current centre.</li>
+</ul>
+<button>Close</button>
