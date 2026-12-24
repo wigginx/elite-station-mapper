@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>FSP ID Explorer</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>E:D MarketID Explorer</title>
 <style>
 :root{--bg:#fff;--fg:#1c1e24;--mut:#6a6f7b;--bd:#d5d8df;--cv:#f3f4f7;--ac:#3b5bdb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161b;--fg:#e6e8ee;--mut:#9aa0ad;--bd:#2d3139;--cv:#0b0d11;--ac:#7c9cff}}
@@ -528,7 +528,7 @@ function datasetParts() {
     rows.push(JSON.stringify(row));
   }
   const sysRows = sysList.map(([n, o]) => { const q = {}; for (const k in o) q[K(k)] = o[k]; return JSON.stringify(['S', n, q]); });
-  const header = JSON.stringify({ fspDataset: 2, app: 'FSP ID Explorer', created: new Date().toISOString(), counts: { located: S.length, noMarketId: NM.length, pending: pend.length }, keys, sources: srcs });
+  const header = JSON.stringify({ fspDataset: 2, app: 'E:D MarketID Explorer', created: new Date().toISOString(), counts: { located: S.length, noMarketId: NM.length, pending: pend.length }, keys, sources: srcs });
   const lines = [header, ...sysRows, ...rows], parts = ['[\n'];
   for (let i = 0; i < lines.length; i += 2000) parts.push(lines.slice(i, i + 2000).join(',\n') + (i + 2000 < lines.length ? ',\n' : '\n'));
   parts.push(']\n');
