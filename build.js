@@ -19,7 +19,7 @@ new (require('vm').Script)(js, { filename: 'bundle.js' });   // fails the build 
 const tpl = fs.readFileSync(path.join(root, 'src', 'template.html'), 'utf8');
 if (!tpl.includes('/*SCRIPT*/')) throw new Error('template.html has no /*SCRIPT*/ marker');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-const out = path.join(root, 'dist', 'FSP-ID_Explorer.html');
+const out = path.join(root, 'dist', 'EDME.html');
 const part = f => fs.readFileSync(path.join(root, 'src', f), 'utf8');
 fs.writeFileSync(out, tpl.replace('/*STYLES*/', () => part('styles.css')).replace('<!--HELP-->', () => part('help.html')).replace('/*SCRIPT*/', () => js));
 console.log(`built ${out} from ${files.length} modules (${(fs.statSync(out).size / 1024).toFixed(0)} KB)`);
