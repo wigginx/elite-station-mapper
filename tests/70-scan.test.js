@@ -29,9 +29,14 @@ module.exports = async () => {
     const others = a.ev("PS.rows.filter(r=>r.a.kind==='bit'&&r.a.bit!==3&&r.a.bit!==5).map(r=>r.Z)"); ok(t[0][2] > 15 && Math.max(...others) < 6, 'planted pairs stand far above every other bit: ' + JSON.stringify(t.map(r => r[2])) + ' vs ' + Math.max(...others).toFixed(1));
     ok(a.ev('PS.rows[0].r!==undefined'));
   });
+  await test('results are described in plain words and a planted relation is called strong', async () => {
+    const a = await scan(make(4, 2500, (id, p) => setBit(id, 4, p.z > 0))); const txt = a.$('psres').textContent;
+    ok(/Strength/.test(txt) && /Verdict/.test(txt) && /Effect size/.test(txt), 'plain column names'); ok(!/score Z|\bZ\b.*\bblocks\b.*\bV\b/.test(a.$('psres').querySelector('th').parentElement.textContent), 'no bare statistics headers');
+    ok(a.$('psres').querySelector('tr[data-i="0"] td.v3'), 'the planted relation is called strong'); ok(/rise together|opposite|not a simple trend/.test(txt));
+  });
   await test('pure noise: nothing rises far above the stated chance level', async () => {
     const a = await scan(make(5, 2500)); const z = a.ev('Math.max(...PS.rows.map(r=>r.Z))'), chance = a.ev('Math.sqrt(2*Math.log(400))');
-    ok(z < 5.5, 'largest Z under noise was ' + z.toFixed(1) + ' (chance level ~' + chance.toFixed(1) + ')'); ok(/Chance level/.test(a.$('psres').textContent));
+    ok(z < 5.5, 'largest Z under noise was ' + z.toFixed(1) + ' (chance level ~' + chance.toFixed(1) + ')'); ok(/How to read this/.test(a.$('psres').textContent) && /within noise|weak/.test(a.$('psres').textContent), 'plain-language reading is present');
   });
   await test('clicking a result plots it; the best-block link filters to that block', async () => {
     const a = await scan(make(4, 2000, (id, p) => setBit(id, 7, p.y > 0)));

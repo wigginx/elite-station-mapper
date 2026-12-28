@@ -1,12 +1,13 @@
 /* Test harness: runs the built single-file app in jsdom with a no-op canvas. */
 const { JSDOM } = require('jsdom'), fs = require('fs'), path = require('path');
-const HTML = () => fs.readFileSync(path.join(__dirname, '..', 'dist', 'FSP-ID_Explorer.html'), 'utf8');
+const HTML = () => fs.readFileSync(path.join(__dirname, '..', 'dist', 'EDME.html'), 'utf8');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function file(name, data) { const b = data instanceof Blob ? data : new Blob([typeof data === 'string' ? data : JSON.stringify(data)]); return Object.assign(b, { name, lastModified: 1 }); }
 const lines = rows => '[\n' + rows.map(r => JSON.stringify(r)).join(',\n') + '\n]';
 function app(opts = {}) {
   const errors = [], saved = [], dl = [];
-  const dom = new JSDOM(opts.html || HTML(), { runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(w) {
+  const dom = new JSDOM(opts.html || HTML(), { runScripts: 'dangerously', pretendToBeVisual: true, ...(opts.url ? { url: opts.url } : {}), beforeParse(w) {
+    for (const [k, v] of Object.entries(opts.storage || {})) w.localStorage.setItem(k, v);
     w.HTMLCanvasElement.prototype.getContext = function () { return this._c || (this._c = new Proxy({}, { get: (t, k) => t[k] ?? (t[k] = () => ({ width: 0 })), set: (t, k, v) => (t[k] = v, true) })); };
     w.ImageData = class { constructor(W, H) { this.width = W; this.height = H; this.data = new Uint8ClampedArray(W * H * 4); } };
     for (const k of ['Blob', 'Response', 'TransformStream', 'CompressionStream', 'DecompressionStream', 'TextDecoderStream', 'TextEncoder', 'TextDecoder']) w[k] = globalThis[k];

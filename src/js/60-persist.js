@@ -31,7 +31,7 @@ function datasetParts() {
     rows.push(JSON.stringify(row));
   }
   const sysRows = sysList.map(([n, o]) => { const q = {}; for (const k in o) q[K(k)] = o[k]; return JSON.stringify(['S', n, q]); });
-  const header = JSON.stringify({ fspDataset: 2, app: 'FSP ID Explorer', created: new Date().toISOString(), counts: { located: S.length, noMarketId: NM.length, pending: pend.length }, keys, sources: srcs });
+  const header = JSON.stringify({ fspDataset: 2, app: 'E:D MarketID Explorer', created: new Date().toISOString(), counts: { located: S.length, noMarketId: NM.length, pending: pend.length }, keys, sources: srcs });
   const lines = [header, ...sysRows, ...rows], parts = ['[\n'];
   for (let i = 0; i < lines.length; i += 2000) parts.push(lines.slice(i, i + 2000).join(',\n') + (i + 2000 < lines.length ? ',\n' : '\n'));
   parts.push(']\n');

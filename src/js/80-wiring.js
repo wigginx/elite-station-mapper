@@ -48,8 +48,8 @@ $('pk').onchange = prof;
 
 /* ---- colours ---- */
 ['g0', 'g1', 'g2'].forEach(i => { $(i).oninput = () => { GC = true; gcus(); draw(); clearTimeout(PT); PT = setTimeout(prof, 250); }; });
-$('gz').onclick = () => { GC = false; try { localStorage.removeItem('fspGrad'); } catch (e) { /* storage unavailable */ } gdef(); draw(); prof(); };
-{ let saved = null; try { saved = JSON.parse(localStorage.getItem('fspGrad')); } catch (e) { /* storage unavailable */ }
+$('gz').onclick = () => { GC = false; try { localStorage.removeItem('edme.gradient'); } catch (e) { /* storage unavailable */ } gdef(); draw(); prof(); };
+{ let saved = null; try { saved = JSON.parse(localStorage.getItem('edme.gradient')); } catch (e) { /* storage unavailable */ }
   if (saved && saved.length === 3) { GC = true; ['g0', 'g1', 'g2'].forEach((i, n) => { $(i).value = saved[n]; }); gcus(); } else gdef(); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!GC) gdef(); draw(); prof(); });
 
@@ -103,5 +103,6 @@ const hashView = () => { if (location.hash.startsWith('#v=')) applyCode(location
 addEventListener('hashchange', hashView);
 
 /* ---- first paint ---- */
+initLayout();
 rs(); draw(); prof(); showSel();
 hashView();

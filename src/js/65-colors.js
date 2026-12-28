@@ -25,4 +25,4 @@ function raster(c,sx,sy,a,z,lut,al=1){const W=c.width,H=c.height;if(!W||!H)retur
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 function gset(h){ST.length=0;h.forEach(x=>ST.push(hexRGB(x)));for(const k in LN)delete LN[k]}
 function gdef(){const d=GD[isDark()?'dark':'light'];gset(d);$('g0').value=d[0];$('g1').value=d[2];$('g2').value=d[4]}
-function gcus(){const c=['g0','g1','g2'].map(i=>hexRGB($(i).value)),mx=(a,b)=>a.map((v,i)=>Math.round((v+b[i])/2));gset([c[0],mx(c[0],c[1]),c[1],mx(c[1],c[2]),c[2]].map(rgbHex));try{localStorage.setItem('fspGrad',JSON.stringify(c.map(rgbHex)))}catch(e){}}
+function gcus(){const c=['g0','g1','g2'].map(i=>hexRGB($(i).value)),mx=(a,b)=>a.map((v,i)=>Math.round((v+b[i])/2));gset([c[0],mx(c[0],c[1]),c[1],mx(c[1],c[2]),c[2]].map(rgbHex));try{localStorage.setItem('edme.gradient',JSON.stringify(c.map(rgbHex)))}catch(e){}}

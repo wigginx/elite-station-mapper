@@ -70,8 +70,8 @@ async function saveDataset() {
   if (!n) { say('Nothing to save yet.'); return; }
   say('Preparing ' + n.toLocaleString('en-US') + ' stations\u2026'); await tick();
   const parts = datasetParts(), plain = new Blob(parts), mode = svf.value;
-  let blob = plain, name = 'fsp_dataset.json';
-  if (mode !== 'plain') { say('Compressing\u2026'); await tick(); blob = await zipOf(parts, 'fsp_dataset.json'); name = 'fsp_dataset.zip'; }
+  let blob = plain, name = 'edme_dataset.json';
+  if (mode !== 'plain') { say('Compressing\u2026'); await tick(); blob = await zipOf(parts, 'edme_dataset.json'); name = 'edme_dataset.zip'; }
   const mb = b => (b.size / 1048576).toFixed(1) + ' MB';
   const sizes = mode === 'plain' ? mb(blob) : `${mb(blob)}, from ${mb(plain)}`;
   try {

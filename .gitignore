@@ -1,3 +1,21 @@
+#Upload folder
+edmezip/
+
+# installed at build time (recreate with: npm ci)
 node_modules/
-fsp-id-explorer-source.zip
-package-lock.json
+
+# build output (recreate with: npm run build). Remove this line if you commit the built site to a branch.
+dist/
+
+# logs and reports
+*.log
+npm-debug.log*
+coverage/
+
+# editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
