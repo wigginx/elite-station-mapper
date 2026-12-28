@@ -7,7 +7,7 @@ module.exports = async () => {
     try {
       fs.writeFileSync(path.join(out, 'keep.txt'), 'mine');
       execFileSync(process.execPath, ['build.js', '--out', out], { cwd: root });
-      eq(fs.readdirSync(out).sort(), ['.nojekyll', 'EDME.html', 'index.html', 'keep.txt']);
+      eq(fs.readdirSync(out).sort(), ['.nojekyll', 'EDME.html', 'FSP-ID_Explorer.html','index.html', 'keep.txt']);
       const page = fs.readFileSync(path.join(out, 'EDME.html'), 'utf8'), index = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
       ok(page.includes('<title>E:D MarketID Explorer</title>'), 'title');
       ok(!/<script[^>]*\ssrc=|<link[^>]*href=["']https?:|@import/i.test(page), 'no external scripts or styles');
