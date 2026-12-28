@@ -45,6 +45,13 @@ if (!args.includes('--no-index')) {
 `);
   written.push('index.html');
 }
+  fs.writeFileSync(path.join(outDir, 'FSP-ID_Explorer.html'), `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>${APP}</title>
+<noscript><meta http-equiv="refresh" content="0; url=${MAIN}"></noscript>
+<script>location.replace('${MAIN}' + location.search + location.hash);</script></head>
+<body><p><a href="${MAIN}">${APP}</a></p></body></html>
+`);
+  written.push('FSP-ID_Explorer.html');
 fs.writeFileSync(path.join(outDir, '.nojekyll'), '');
 written.push('.nojekyll');
 console.log(`built ${path.relative(root, outDir) || '.'}/: ${written.join(', ')} (${files.length} modules, ${(fs.statSync(path.join(outDir, MAIN)).size / 1024).toFixed(0)} KB)`);
