@@ -5,9 +5,9 @@ async function ready(opts) { const a = app(opts); await a.load(file('d.json', li
 module.exports = async () => {
   await test('filters, bands, FSP digits', async () => {
     const a = await ready(); eq(a.ev('F.length'), 400);
-    a.$('lo').value = 0; a.$('hi').value = 4999; a.$('lo').dispatchEvent(new a.w.Event('input')); ok(a.ev('F.length') < 400);
-    a.$('lo').value = ''; a.$('hi').value = ''; a.$('hi').dispatchEvent(new a.w.Event('input'));
-    ok(a.$('bd').options.length >= 2, 'bands listed'); a.$('dg').value = 3; a.$('dg').dispatchEvent(new a.w.Event('input')); eq(a.ev('M'), 1000);
+    a.$('lo').value = 0; a.$('hi').value = 4999; a.$('lo').dispatchEvent(new a.w.Event('input')); await a.sleep(650); ok(a.ev('F.length') < 400);
+    a.$('lo').value = ''; a.$('hi').value = ''; a.$('hi').dispatchEvent(new a.w.Event('input')); await a.sleep(650);
+    ok(a.$('bd').options.length >= 2, 'bands listed'); a.$('dg').value = 3; a.$('dg').dispatchEvent(new a.w.Event('input')); await a.sleep(650); eq(a.ev('M'), 1000);
     eq(a.errors, []);
   });
   await test('selection: station vs system, rings and details box', async () => {
@@ -36,6 +36,19 @@ module.exports = async () => {
     const pb = [...a.w.document.querySelectorAll('#tb button')].find(b => b.textContent === 'Polar view'); pb.click(); await a.sleep(100);
     a.$('pr').value = '@d'; a.ev('polar()'); a.$('pc0').value = 'sga'; a.$('pc0').onchange(); eq(a.$('pcz').value, '25899.97'); a.ev('polar()');
     a.$('pst').click(); ok(a.ev("S[0].m['d.polar_r']>0")); eq(a.errors, []);
+  });
+  await test('polar view: readouts outside the canvas, pan and zoom toward the pointer', async () => {
+    const a = await ready(); Object.defineProperty(a.$('cp'), 'clientWidth', { value: 900 }); Object.defineProperty(a.$('cp'), 'clientHeight', { value: 700 });
+    [...a.w.document.querySelectorAll('#tb button')].find(b => b.textContent === 'Polar view').click(); a.$('pr').value = '@d'; a.ev('polar()');
+    ok(/^n = \d/.test(a.$('pi-n').textContent) && /angular dipole/.test(a.$('pi-dip').textContent) && /highest toward/.test(a.$('pi-dir').textContent), 'summary readouts are outside the canvas');
+    ok(a.$('pi-dip').title.length > 20 && a.$('pi-cur').title.length > 20, 'with hover explanations');
+    const m = a.ev('PL.map'); a.$('cp').dispatchEvent(new a.w.MouseEvent('pointermove', { clientX: m.cx / a.ev('DPR'), clientY: m.cy / a.ev('DPR') - m.R / 2 / a.ev('DPR'), bubbles: true }));
+    ok(/cursor 0\.0\u00b0/.test(a.$('pi-cur').textContent), 'cursor straight up reads 0 degrees: ' + a.$('pi-cur').textContent);
+    a.ev('setSel(selOf(F[0]))'); a.ev('polar()'); ok(/^selected S0: \d+\.\d\u00b0, [\d,]+ ly$/.test(a.$('pi-sel').textContent), a.$('pi-sel').textContent);
+    a.$('cp').dispatchEvent(new a.w.MouseEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true })); a.$('cp').dispatchEvent(new a.w.MouseEvent('pointermove', { clientX: 160, clientY: 130, bubbles: true }));
+    a.$('cp').dispatchEvent(new a.w.MouseEvent('pointerup', { bubbles: true })); ok(a.ev('PL.ox') !== 0 || a.ev('PL.oy') !== 0, 'dragging pans'); 
+    const z0 = a.ev('PL.z'); a.$('cp').dispatchEvent(new a.w.WheelEvent('wheel', { deltaY: -300, clientX: 300, clientY: 200, bubbles: true, cancelable: true })); ok(a.ev('PL.z') > z0, 'wheel zooms');
+    a.$('cp').dispatchEvent(new a.w.MouseEvent('dblclick', { bubbles: true })); eq([a.ev('PL.z'), a.ev('PL.ox'), a.ev('PL.oy')], [1, 0, 0]); eq(a.errors, []);
   });
   await test('gradient pickers, help dialog, tooltips', async () => {
     const a = await ready({ dark: true }); a.$('g0').value = '#ff0000'; a.$('g0').dispatchEvent(new a.w.Event('input')); eq(a.ev('ST[0]'), [255, 0, 0]); a.$('gz').click(); eq(a.ev('ST[0]'), [94, 155, 255]);

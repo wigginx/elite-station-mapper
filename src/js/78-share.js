@@ -41,7 +41,7 @@ function captureView(note) {
     fl: FL.filter(f => f.t !== 'mask').map(f => f.t === 'cat' ? { k: f.k, t: f.t, ex: unticked(f.row) } : { k: f.k, t: f.t, v: [...f.row.querySelectorAll('input')].map(i => i.value) }),
     def: DEFS.slice(),
     cam: { a: num(Y.a), b: num(Y.b), sc: num(Y.sc), cx: num(Y.cx), cy: num(Y.cy), cz: num(Y.cz), g: Y.g ? Y.g.map(num) : null },
-    pl: { on: PL.on, z: num(PL.z) },
+    pl: { on: PL.on, z: num(PL.z), ox: num(PL.ox), oy: num(PL.oy) },
     sel: SEL ? { k: SEL.k, sy: SEL.sy, nm: SEL.nm } : null,
     gc: GC ? ['g0', 'g1', 'g2'].map(i => $(i).value) : null,
   };
@@ -58,7 +58,7 @@ function applyStatic(v, notes) {
   for (const id of VC_CHK) setControl(id, v.c[id], notes);
   if (v.gc) { v.gc.forEach((x, i) => { $('g' + i).value = x; }); GC = true; gcus(); }
   Object.assign(Y, v.cam); Y.g = v.cam.g;
-  PL.z = v.pl.z;
+  PL.z = v.pl.z; PL.ox = v.pl.ox || 0; PL.oy = v.pl.oy || 0;
 }
 async function applyData(v, notes) {
   for (const d of v.def || []) {                                   // derived fields first: lists and filters may refer to them

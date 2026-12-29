@@ -8,6 +8,8 @@
 const PS = { cancel: false, running: false, rows: [] };
 const fN = v => Math.round(v).toLocaleString('en-US');
 function psBandSize() { return +$('bg').value || +($('bg').placeholder.split(': ')[1]) || 1e6; }
+/** True when a Market ID range is filled in: the scan then treats it as the one block. */
+const psRanged = () => $('ml').value !== '' || $('mh').value !== '';
 /** Columns derived from the Market ID itself. */
 function psIdColumns(max) {
   const nb = Math.floor(Math.log2(max)) + 1, cols = [];
@@ -34,7 +36,7 @@ function psOtherColumns(sample) {
 function psBin(vals, nbMax) {
   const n = vals.length, tmp = new Float64Array(n); let valid = 0;
   for (let i = 0; i < n; i++) { const v = vals[i]; if (v === v && isFinite(v)) tmp[valid++] = v; }
-  if (valid < 50) return null;
+  if (valid < 30) return null;
   const srt = tmp.subarray(0, valid).slice().sort();
   let uniq = 1; for (let i = 1; i < valid; i++) if (srt[i] !== srt[i - 1]) uniq++;
   if (uniq < 2) return null;
@@ -59,7 +61,7 @@ function psPair(A, B, counts) {
   const ba = A.nb, bb = B.nb, a = A.bins, b = B.bins, n = a.length; counts.fill(0, 0, ba * bb);
   let nn = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
   for (let i = 0; i < n; i++) { const x = a[i], y = b[i]; if (x === 255 || y === 255) continue; counts[x * bb + y]++; nn++; sa += x; sb += y; saa += x * x; sbb += y * y; sab += x * y; }
-  if (nn < 50) return null;
+  if (nn < 30) return null;
   const row = new Float64Array(ba), col = new Float64Array(bb);
   for (let i = 0; i < ba; i++) for (let j = 0; j < bb; j++) { const c = counts[i * bb + j]; row[i] += c; col[j] += c; }
   const nr = row.filter(v => v > 0).length, nc = col.filter(v => v > 0).length;
@@ -69,19 +71,43 @@ function psPair(A, B, counts) {
   return { z: whZ(chi, df), V: Math.sqrt(chi / (nn * Math.min(nr - 1, nc - 1))), r: den ? (nn * sab - sa * sb) / den : 0, n: nn };
 }
 /** The scan. opt: { mode: 'band'|'all', minN, maxN, onePer }. onTick(text) reports progress. */
-async function patternScan(opt, onTick) {
-  let st = F.filter(s => s.id); if (!st.length) throw new Error('no stations are shown');
-  if (opt.onePer) { st.sort((a, b) => a.id - b.id); const seen = new Set(); st = st.filter(s => seen.has(s.sy) ? false : (seen.add(s.sy), true)); }
+/** What a scan would test with the current filters and options. */
+function psOpts() { return { mode: $('psmode').value, minN: Math.max(30, +$('psmin').value || 100), maxN: Math.max(1000, +$('psmax').value || 60000), onePer: $('psone').checked }; }
+function psPlan(opt) {
+  const total = F.filter(s => s.id), systems = new Set(total.map(s => s.sy)).size; let st = total;
+  if (opt.onePer) { st = total.slice().sort((a, b) => a.id - b.id); const seen = new Set(); st = st.filter(s => seen.has(s.sy) ? false : (seen.add(s.sy), true)); }
   const Bsz = psBandSize(), groups = new Map();
   for (const s of st) { const k = opt.mode === 'all' ? 0 : Math.floor(s.id / Bsz); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
-  let blocks = [...groups.entries()].filter(([, a]) => a.length >= opt.minN).sort((a, b) => b[1].length - a[1].length).slice(0, 40).sort((a, b) => a[0] - b[0]);
-  if (!blocks.length) throw new Error(`no block has at least ${opt.minN} stations (try a smaller minimum, a larger Band size, or "one block")`);
+  const qualifying = [...groups.entries()].filter(([, a]) => a.length >= opt.minN);
+  const blocks = qualifying.sort((a, b) => b[1].length - a[1].length).slice(0, 40).sort((a, b) => a[0] - b[0]);
+  const largest = Math.max(0, ...[...groups.values()].map(a => a.length));
+  return { total: total.length, systems, st, groups: groups.size, blocks, qualifying: qualifying.length, largest, Bsz };
+}
+/** Plain-language account of a plan, and whether it can run. */
+function psDescribe(opt, p) {
+  const rng = psRanged() ? ` in your Market ID range ${$('ml').value || 'min'}\u2013${$('mh').value || 'max'}` : '';
+  if (!p.total) return { ok: false, text: 'No stations with a Market ID are shown. Load data or widen the filters.' };
+  const kept = opt.onePer ? `${fN(p.st.length)} stations (one per system, from ${fN(p.total)} shown${rng})` : `${fN(p.st.length)} stations${rng}`;
+  if (!p.blocks.length) {
+    const hint = opt.mode === 'all' ? `Lower the smallest block (down to 30)${opt.onePer && p.total > p.st.length ? `, or untick "one station per system" to count all ${fN(p.total)}` : ''}, or widen the Market ID range.` : `The largest band has ${fN(p.largest)}. Lower the smallest block (down to 30), raise Band size in the left panel, or choose "everything shown, as one block".`;
+    return { ok: false, text: `Not enough stations to test: ${kept}${opt.mode === 'all' ? '' : ' in ' + fN(p.groups) + ' band' + (p.groups > 1 ? 's' : '')}, and no block has the ${fN(opt.minN)} required. ${hint}` };
+  }
+  if (opt.mode === 'all') return { ok: true, weak: p.st.length < 100, text: `Will test ${kept} as one block.${p.st.length < 100 ? ' This is a small sample: only strong relationships will show.' : ''}` };
+  return { ok: true, text: `Will test ${p.blocks.length} of ${p.groups} bands (width ${fN(p.Bsz)}; ${kept} in all); the largest has ${fN(p.largest)} stations.${p.qualifying < p.groups ? ` ${p.groups - p.qualifying} smaller bands are skipped.` : ''}` };
+}
+function psPreview() { const d = psDescribe(psOpts(), psPlan(psOpts())); const el = $('pspre'); el.textContent = d.text; el.classList.toggle('warn', !d.ok || !!d.weak); }
+/** Open the dialog with a sensible starting choice: a Market ID range the user set is the block. */
+function psOpen() { $('psmode').value = psRanged() ? 'all' : 'band'; psPreview(); $('psd').showModal(); }
+/** The scan. opt: { mode: 'all'|'band', minN, maxN, onePer }. onTick(text) reports progress. */
+async function patternScan(opt, onTick) {
+  const plan = psPlan(opt), d = psDescribe(opt, plan); if (!d.ok) throw new Error(d.text);
+  const st = plan.st, Bsz = plan.Bsz, blocks = plan.blocks;
   let max = 0; for (const s of st) if (s.id > max) max = s.id;
   const idc = psIdColumns(max), oc = psOtherColumns(st.slice(0, 3000));
   const acc = new Map(), counts = new Int32Array(256); let last = performance.now(), pairs = 0;
   for (let bi = 0; bi < blocks.length; bi++) {
     const [k, all] = blocks[bi], stride = Math.ceil(all.length / opt.maxN), s0 = stride > 1 ? all.filter((_, i) => i % stride === 0) : all, n = s0.length, nbMax = Math.max(2, Math.min(16, Math.floor(Math.sqrt(n / 5))));
-    const label = opt.mode === 'all' ? 'all shown' : `${fN(k * Bsz)}\u2013${fN((k + 1) * Bsz - 1)}`;
+    const label = opt.mode === 'all' ? (psRanged() ? `your range ${$('ml').value || 'min'}\u2013${$('mh').value || 'max'}` : 'all shown') : `${fN(k * Bsz)}\u2013${fN((k + 1) * Bsz - 1)}`;
     const bin = cols => cols.map(c => { const v = new Float64Array(n); for (let i = 0; i < n; i++) v[i] = c.get(s0[i]); return psBin(v, nbMax); });
     onTick(`Block ${bi + 1} of ${blocks.length} (${fN(n)} stations): preparing columns\u2026`); await tick();
     const IB = bin(idc), OB = bin(oc);
@@ -127,7 +153,7 @@ async function psRun() {
   if (PS.running) return;
   if (!F.length) { $('psstat').textContent = 'Load data first.'; return; }
   PS.running = true; PS.cancel = false; $('psrun').disabled = true; $('psres').innerHTML = '';
-  const t0 = performance.now(), opt = { mode: $('psmode').value, minN: Math.max(50, +$('psmin').value || 300), maxN: Math.max(1000, +$('psmax').value || 60000), onePer: $('psone').checked };
+  const t0 = performance.now(), opt = psOpts();
   try { const res = await patternScan(opt, t => { $('psstat').textContent = t; }); psRender(res); $('psstat').textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; }
   catch (e) { $('psstat').textContent = 'Scan failed: ' + e.message; }
   PS.running = false; $('psrun').disabled = false;

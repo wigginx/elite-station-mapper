@@ -3,7 +3,7 @@ const Y = { a: 0, b: -Math.PI / 2, sc: 1, fs: 1, cx: 0, cy: 0, cz: 0 };   // cam
 let GI = null;      // galaxy image, if one is loaded
 let dr = null;      // pointer drag in progress
 let rq = 0, PP = null;   // redraw scheduled / projected-position cache
-const PL = { on: false, z: 1, F: null };   // polar view state
+const PL = { on: false, z: 1, F: null, ox: 0, oy: 0 };   // polar view state
 function cam(){const W=c3.width,H=c3.height,ca=Math.cos(Y.a),sa=Math.sin(Y.a),cb=Math.cos(Y.b),sb=Math.sin(Y.b);return{W,H,ca,sa,cb,sb,pr:(x,y,z)=>{const X=x-Y.cx,Z=z-Y.cz,x1=X*ca+Z*sa,z1=Z*ca-X*sa,y1=y-Y.cy;return[W/2+x1*Y.sc,H/2-(y1*cb-z1*sb)*Y.sc]}}}
 function fit(){if(!F.length)return;const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const s of F){const p=[s.x,s.y,s.z];for(let i=0;i<3;i++){a[i]=Math.min(a[i],p[i]);b[i]=Math.max(b[i],p[i])}}Y.cx=(a[0]+b[0])/2;Y.cy=(a[1]+b[1])/2;Y.cz=(a[2]+b[2])/2;const dd=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1;Y.fs=Y.sc=Math.min(c3.width,c3.height)/dd*.95;const m=dd/10,e=10**Math.floor(Math.log10(m)),f=m/e;$('gr').value=(f<1.5?1:f<3.5?2:f<7.5?5:10)*e;Y.g=[Y.cx,Y.cy,Y.cz]}
 function drawNow(){const{W,H,ca,sa,cb,sb,pr}=cam(),x=c3.getContext('2d'),fg=cs('--fg');x.setTransform(1,0,0,1,0,0);x.fillStyle=cs('--cv');x.fillRect(0,0,W,H);x.font=12*DPR+'px system-ui';
@@ -15,6 +15,7 @@ function drawNow(){const{W,H,ca,sa,cb,sb,pr}=cam(),x=c3.getContext('2d'),fg=cs('
   {const P=proj(cam());for(let i=0;i<F.length;i++){const s=F[i],ix=Math.floor((P.sx[i]-W/2)/Y.sc/b),iy=Math.floor((H/2-P.sy[i])/Y.sc/b),q=ix*1048576+iy;let e=B.get(q);if(!e)B.set(q,e={ix,iy,n:0,a:0,s2:0});e.n++;e.a+=s.v;e.s2+=s.v*s.v}}
   const E=[...B.values()].filter(e=>e.n>=mn||L==='dn');let lo=1e18,hi=-1e18;E.forEach(e=>{const m=e.a/e.n;e.t=L==='mean'?m:L==='sd'?Math.sqrt(Math.max(0,e.s2/e.n-m*m)):e.n;lo=Math.min(lo,e.t);hi=Math.max(hi,e.t)});
   E.forEach(e=>{x.fillStyle=lut[Math.round((e.t-lo)/(hi-lo||1)*255)];x.fillRect(W/2+e.ix*b*Y.sc,H/2-(e.iy+1)*b*Y.sc,b*Y.sc+1,b*Y.sc+1)});
+  {const px=b*Y.sc/DPR;x.fillStyle=fg;x.fillText(`bins of ${b} ly are ${px<10?px.toFixed(1):Math.round(px)} px on screen${px<3?`: too small to tell apart (zoom in, or try ${Math.ceil(4*DPR/Y.sc)} ly)`:''}`,12*DPR,34*DPR)}
   lab=[(L==='mean'?'mean ID ':L==='sd'?'ID spread ':'stations ')+lo.toFixed(0),hi.toFixed(0)]}
  x.fillStyle=fg;[['Sol',0,0,0],['Sgr A*',25.2,-20.9,25899.97]].forEach(([n,a,b,c])=>{const p=pr(a,b,c);x.fillText('◎ '+n,p[0]-5*DPR,p[1]+4*DPR)});
  const o=[48*DPR,H-48*DPR];[['X',1,0,0],['Y',0,1,0],['Z',0,0,1]].forEach(([n,a,b,c])=>{const z1=c*ca-a*sa,e=[o[0]+(a*ca+c*sa)*32*DPR,o[1]-(b*cb-z1*sb)*32*DPR];x.strokeStyle=fg;x.beginPath();x.moveTo(o[0],o[1]);x.lineTo(e[0],e[1]);x.stroke();x.fillText(n,e[0]+3*DPR,e[1])});

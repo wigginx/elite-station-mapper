@@ -1,6 +1,6 @@
 <h2 style="margin-top:0">Help</h2>
 <p class="m">Load a station dump: Spansh <code>https://downloads.spansh.co.uk/galaxy_stations.json.gz</code>, or EDSM <code>stations.json(.gz)</code> then <code>systemsPopulated.json(.gz)</code> (for coordinates), or a CSV with market_id, name, type, allegiance, system_name, x, y, z. Files are read locally; nothing is uploaded.</p>
-<p>Drag the divider to resize the left panel (double-click resets it), or hide it with <b>☰ Panel</b> above the 3D view. The choice is remembered in this browser.</p>
+<p>Drag the divider to resize the left panel (double-click resets it), or hide it with the panel icon at its top left. The choice is remembered in this browser. The divider between the 3D view and the lower plots drags too (double-click resets it).</p>
 <h3>Getting data in</h3>
 <ul>
 <li>
@@ -63,13 +63,13 @@
 <h3>Pattern scan and sharing</h3>
 <ul>
 <li>
-<b>Pattern scan…</b> (Analysis tools) tests every pairing of a Market ID property (each bit, the ID itself, its low digits, its offset inside the system) with position, sector, system-address parts and numeric metadata. It works inside each Market ID block and then combines the evidence. Each result gets a <b>Strength</b> (how far above what chance alone produces; about 1.0 is noise, higher is more convincing) and a plain-word <b>Verdict</b>, plus how many blocks show it and how tight it is. It uses the stations currently shown (filters apply), one per system by default. Click a row to plot the pair; click the block range to filter to it. A strong result is a lead to check on a plot, not proof.</li>
+<b>Pattern scan…</b> (Analysis tools) tests every pairing of a Market ID property (each bit, the ID itself, its low digits, its offset inside the system) with position, sector, system-address parts and numeric metadata. It works inside each Market ID block and then combines the evidence. Each result gets a <b>Strength</b> (how far above what chance alone produces; about 1.0 is noise, higher is more convincing) and a plain-word <b>Verdict</b>, plus how many blocks show it and how tight it is. It uses the stations currently shown (filters apply), one per system by default. The dialog says in plain words how many stations and blocks will be tested before you run it; a Market ID range you have set becomes the block, and the smallest block can go down to 30 stations. Click a row to plot the pair; click the block range to filter to it. A strong result is a lead to check on a plot, not proof.</li>
 <li>
 <b>Share view</b> gives a code or a link for the current view: filters, plot and 3D settings, derived fields, gradient and selection. It does not contain data. Paste a code or open a link on a page that has the same data loaded and it applies; if no data is loaded yet it waits for the next load. Anything that cannot be applied, such as a field the other data lacks, is listed. A short note can travel with the code.</li>
 </ul>
 <h3>Polar view</h3>
 <ul>
 <li>Choose a centre (Sol, Sgr A*, the 3D view centre, the selected station or your own x, y, z) and a plane. Angle is the bearing from that centre (or any variable); radius is the distance from it (or any variable). 0° is up and angles run clockwise.</li>
-<li>The orange curve is the mean radius in 5° wedges. The dipole figure says how strongly the radius variable varies with angle and toward which bearing it is highest. The wheel zooms, double-click resets. <b>Save as fields</b> stores d.polar_r and d.polar_angle for the current centre.</li>
+<li>The orange curve is the mean radius in 5° wedges. The readouts above the view give the number of stations, the angular dipole (how strongly the radius variable varies with bearing; compare with the noise level shown), the bearing it is highest toward, and the bearing and radius of the mouse pointer and of the selected station. Drag to pan, use the wheel to zoom toward the pointer, double-click to reset. <b>Save as fields</b> stores d.polar_r and d.polar_angle for the current centre.</li>
 </ul>
 <button>Close</button>

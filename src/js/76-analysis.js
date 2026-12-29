@@ -4,7 +4,7 @@ const DEFS = [];   // derived fields the user created, so a shared view can recr
 const defKey = o => JSON.stringify(o);
 function remember(o) { if (!DEFS.some(d => defKey(d) === defKey(o))) DEFS.push(o); }
 function bitField(lo, w) { const name = `d.bits_${lo}_${lo + w - 1}`; CFV = name; remember({ kind: 'bits', lo, w }); addDerived(name, s => s.id ? Math.floor(s.id / 2 ** lo) % 2 ** w : NaN); return 'm:' + name; }
-const show=h=>{ad.innerHTML=h+'<p><button id=adx>Close</button></p>';$('adx').onclick=()=>ad.close();if(!ad.open)ad.showModal()};
+const show=h=>{ad.innerHTML='<button class=dx title=Close aria-label=Close>\u00d7</button>'+h+'<p><button id=adx>Close</button></p>';$('adx').onclick=()=>ad.close();if(!ad.open)ad.showModal()};
 const pairGet = (s, k) => k === 'fsp' ? (s.id ? s.id % M : NaN) : k === 'mk' ? (s.id || NaN) : pv(s, k);
 const keyName = k => String(k).replace(/^m:(d\.)?/, '');
 /** Create the derived field "A op B" (B may be a number). Returns its plot key. */

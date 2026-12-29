@@ -10,7 +10,7 @@ module.exports = async () => {
     a.$('dg').value = 3; a.$('ly').value = 'mean'; a.$('bs').value = 250; a.$('ps').value = 5; a.$('sg').checked = true; a.$('lm').checked = false; a.$('pk').value = 'one';
     a.$('hi').value = 800; a.$('bp').value = 'xxx1'; a.$('bp').onchange();
     const ct = [...a.$('ct').querySelectorAll('label')].find(l => l.textContent.trim() === 'Outpost'); ct.querySelector('input').checked = false; ct.querySelector('input').onchange();
-    a.$('ff').value = 'population'; a.$('ff').onchange({ target: a.$('ff') }); const ins = a.ev("FL.find(f=>f.k==='population').row.querySelectorAll('input')"); ins[0].value = 5000; ins[0].oninput(); ins[1].value = 250000; ins[1].oninput();
+    a.$('ff').value = 'population'; a.$('ff').onchange({ target: a.$('ff') }); const ins = a.ev("FL.find(f=>f.k==='population').row.querySelectorAll('input')"); ins[0].value = 5000; ins[0].oninput(); ins[1].value = 250000; ins[1].oninput(); await a.sleep(650);
     a.$('an').open = true; a.$('an').ontoggle(); a.$('da').value = 'x'; a.$('dop').value = '÷'; a.$('db').value = 'z'; a.$('dadd').click(); a.ev('bitField(2,2)');
     a.ev("pc[0].s.value='m:d.x ÷ z';pc[0].ys.value='fsp';prof()"); a.$('cf').value = 'population';
     a.ev('Y.a=0.7;Y.b=-0.4;Y.sc=0.123;Y.cx=11;Y.cy=-5;Y.cz=700'); a.ev('setSel(selOf(F[3]))');
@@ -24,7 +24,7 @@ module.exports = async () => {
   });
   await test('a shared link opened before any data is loaded applies once the data arrives', async () => {
     const a = await loaded(); a.$('dg').value = 3; a.$('hi').value = 500; a.$('ly').value = 'dn'; a.$('ff').value = 'population'; a.$('ff').onchange({ target: a.$('ff') });
-    const ins = a.ev("FL[0].row.querySelectorAll('input')"); ins[0].value = 3000; ins[0].oninput();
+    const ins = a.ev("FL[0].row.querySelectorAll('input')"); ins[0].value = 3000; ins[0].oninput(); await a.sleep(650);
     a.$('shb').click(); await a.sleep(300); const link = a.$('shc').value, n = a.ev('F.length');
     const b = app(); await b.sleep(100); b.$('sha').value = 'https://example.github.io/FSP/#v=' + link; b.$('shap').click(); await b.sleep(300);
     eq(b.$('ly').value, 'dn'); eq(b.ev('PENDING_VIEW!==null'), true); ok(/No data is loaded yet/.test(b.$('shm').textContent));

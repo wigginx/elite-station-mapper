@@ -8,3 +8,6 @@ const g = (o, ...k) => { for (const x of k) if (o[x] != null && o[x] !== '') ret
 const hx = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 /** Yield to the browser so it can repaint and run timers. */
 const tick = () => new Promise(r => setTimeout(r, 0));
+/** Run fn once, ms after the last call with the same key. */
+const LATER = {};
+const later = (key, fn, ms = 500) => { clearTimeout(LATER[key]); LATER[key] = setTimeout(fn, ms); };

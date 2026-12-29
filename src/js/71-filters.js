@@ -26,7 +26,7 @@ function buildFilter(k) {
   else {
     const mk = w => {
       const i = document.createElement('input'); i.type = t === 'dt' ? 'date' : t === 'num' ? 'number' : 'text'; i.placeholder = t === 'txt' ? 'contains' : w === 'lo' ? 'from' : 'to';
-      i.oninput = () => { const v = i.value; if (t === 'txt') f.q = v.toLowerCase(); else f[w] = v === '' ? (w === 'lo' ? -Infinity : Infinity) : (t === 'dt' ? dv(v) + (w === 'hi' ? 864e5 - 1 : 0) : +v); update(); };
+      i.oninput = () => { const v = i.value; if (t === 'txt') f.q = v.toLowerCase(); else f[w] = v === '' ? (w === 'lo' ? -Infinity : Infinity) : (t === 'dt' ? dv(v) + (w === 'hi' ? 864e5 - 1 : 0) : +v); later('meta', update); };
       return i;
     };
     d.append(document.createElement('br'), mk('lo'), ' ', t === 'txt' ? '' : mk('hi'));

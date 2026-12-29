@@ -46,8 +46,14 @@ module.exports = async () => {
   });
   await test('cancel stops a scan; too-small blocks give a clear message', async () => {
     const a = app(); await a.load(file('d.json', JSON.stringify(make(2, 400)))); a.size(); a.$('bg').value = 1000000; a.$('bg').dispatchEvent(new a.w.Event('input'));
-    a.$('psb').click(); a.$('psmin').value = 5000; a.$('psrun').click(); await a.sleep(300); ok(/no block has at least/.test(a.$('psstat').textContent), a.$('psstat').textContent);
+    a.$('psb').click(); a.$('psmin').value = 5000; a.$('psmin').dispatchEvent(new a.w.Event('input')); ok(/Not enough stations/.test(a.$('pspre').textContent), 'preview explains before running: ' + a.$('pspre').textContent); a.$('psrun').click(); await a.sleep(300); ok(/no block has the 5,000 required/.test(a.$('psstat').textContent) && /Lower the smallest block/.test(a.$('psstat').textContent), a.$('psstat').textContent);
     a.$('psmin').value = 100; a.$('psrun').click(); a.$('pscan').click(); for (let i = 0; i < 100 && a.ev('PS.running'); i++) await a.sleep(50); ok(!a.ev('PS.running'));
+  });
+  await test('a small selection (62 stations) can be scanned; the dialog explains one-station-per-system counts and uses the Market ID range as the block', async () => {
+    const a = app(); const rows = make(1, 62); await a.load(file('d.json', JSON.stringify(rows))); a.size(); a.$('ml').value = 128000000; a.$('mh').value = 128999999; a.$('ml').dispatchEvent(new a.w.Event('input')); await a.sleep(700);
+    a.$('psb').click(); eq(a.$('psmode').value, 'all', 'a set range makes everything shown the block'); ok(/62 stations/.test(a.$('pspre').textContent) && /your Market ID range/.test(a.$('pspre').textContent), a.$('pspre').textContent);
+    a.$('psmin').value = 30; a.$('psmin').dispatchEvent(new a.w.Event('input')); ok(/Will test 62 stations/.test(a.$('pspre').textContent) && /small sample/.test(a.$('pspre').textContent), a.$('pspre').textContent);
+    a.$('psrun').click(); for (let i = 0; i < 100 && a.ev('PS.running'); i++) await a.sleep(50); ok(/Done/.test(a.$('psstat').textContent), a.$('psstat').textContent); ok(a.ev('PS.rows.length') > 0); eq(a.errors, []);
   });
   await test('scan speed: 300,000 stations in 30 blocks', async () => {
     const t0 = Date.now(), a = await scan(make(30, 10000)); const s = (Date.now() - t0) / 1000; console.log(`       ${a.ev('PS.rows.length')} rows listed, ${a.ev('S.length')} stations, total ${s.toFixed(1)} s including loading; status: ${a.$('psstat').textContent}`);
